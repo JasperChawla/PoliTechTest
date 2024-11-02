@@ -5,7 +5,7 @@ import minnesotaGeoData from '../assets/map.json'; // Ensure you have a GeoJSON 
 
 function MapPanel() {
   return (
-    <div className="w-1/3 bg-gray-100 p-4">
+    <div className="w-2/5 bg-gray-100">
       <MapContainer
         center={[46.7296, -94.6859]} // Center coordinates for Minnesota
         zoom={6}

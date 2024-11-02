@@ -1,53 +1,93 @@
 import React, { useState } from 'react';
 
-function LeftNav() {
+function LeftNav({ setSelectedMenuItem }) {
   // State to manage which menu item is expanded
   const [expanded, setExpanded] = useState(null);
 
   // Function to toggle expanded menu items
   const toggleMenu = (menu) => {
-    setExpanded(expanded === menu ? null : menu);
+    // If the menu is being expanded for the first time, set the default sub-item
+    if (expanded !== menu) {
+      setExpanded(menu);
+      if (menu === 'plans') {
+        setSelectedMenuItem('Select');
+      }
+    } else {
+      setExpanded(null);
+    }
   };
 
   return (
-    <div className="w-1/4 bg-gray-200 p-4 shadow-inner">
+    <div className="w-40 bg-gray-200 px-4 pt-4 shadow-inner">
       {/* State Details */}
       <button
-        className="w-full text-left font-medium"
-        onClick={() => toggleMenu('stateDetails')}
+        className="flex text-left font-medium"
+        onClick={() => {
+          toggleMenu('stateDetails');
+          setSelectedMenuItem('State Details');
+        }}
       >
         State Details
       </button>
       {expanded === 'stateDetails' && (
         <div className="pl-4 space-y-1">
-          <button className="w-full text-left text-sm">Fairness Analysis</button>
-          <button className="w-full text-left text-sm">Racial Analysis</button>
+          <button
+            className="flex text-left text-sm"
+            onClick={() => setSelectedMenuItem('Fairness Analysis')}
+          >
+            Fairness Analysis
+          </button>
+          <button
+            className="flex text-left text-sm"
+            onClick={() => setSelectedMenuItem('Racial Analysis')}
+          >
+            Racial Analysis
+          </button>
         </div>
       )}
 
       {/* Plans */}
       <button
-        className="w-full text-left font-medium mt-2"
-        onClick={() => toggleMenu('plans')}
+        className="flex text-left font-medium mt-2"
+        onClick={() => {
+          toggleMenu('plans');
+        }}
       >
         Plans
       </button>
       {expanded === 'plans' && (
         <div className="pl-4 space-y-1">
-          <button className="w-full text-left text-sm">Select</button>
-          <button className="w-full text-left text-sm">Compute</button>
-          <button className="w-full text-left text-sm">Upload</button>
+          <button
+            className="flex text-left text-sm"
+            onClick={() => setSelectedMenuItem('Select')}
+          >
+            Select
+          </button>
+          <button
+            className="flex text-left text-sm"
+            onClick={() => setSelectedMenuItem('Compute')}
+          >
+            Compute
+          </button>
+          <button
+            className="flex text-left text-sm"
+            onClick={() => setSelectedMenuItem('Upload')}
+          >
+            Upload
+          </button>
         </div>
       )}
 
       {/* MMD Analysis */}
       <button
-        className="w-full text-left font-medium mt-2"
-        onClick={() => toggleMenu('mmdAnalysis')}
+        className="flex text-left font-medium mt-2"
+        onClick={() => {
+          toggleMenu('mmdAnalysis');
+          setSelectedMenuItem('MMD Analysis');
+        }}
       >
         MMD Analysis
       </button>
-      {/* No submenu items for MMD Analysis */}
     </div>
   );
 }

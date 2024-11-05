@@ -1,95 +1,113 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
+import {
+  Card,
+  Typography,
+  List,
+  ListItem,
+  ListItemPrefix,
+  Accordion,
+  AccordionHeader,
+  AccordionBody,
+} from "@material-tailwind/react";
+import {
+  HomeIcon,
+  GlobeAmericasIcon,
+  UserCircleIcon,
+  ChevronRightIcon,
+  ChevronDownIcon,
+} from "@heroicons/react/24/solid";
 
-function LeftNav({ setSelectedMenuItem }) {
-  // State to manage which menu item is expanded
-  const [expanded, setExpanded] = useState(null);
+function MultiLevelSidebar({ setSelectedMenuItem }) {
+  const [open, setOpen] = useState(null);
 
-  // Function to toggle expanded menu items
-  const toggleMenu = (menu) => {
-    // If the menu is being expanded for the first time, set the default sub-item
-    if (expanded !== menu) {
-      setExpanded(menu);
-      if (menu === 'plans') {
-        setSelectedMenuItem('Select');
-      }
-    } else {
-      setExpanded(null);
-    }
+  const handleOpen = (value) => {
+    setOpen(open === value ? null : value);
   };
 
   return (
-    <div className="w-40 bg-gray-200 px-4 pt-4 shadow-inner">
-      {/* State Details */}
-      <button
-        className="flex text-left font-medium"
-        onClick={() => {
-          toggleMenu('stateDetails');
-          setSelectedMenuItem('State Details');
-        }}
-      >
-        State Details
-      </button>
-      {expanded === 'stateDetails' && (
-        <div className="pl-4 space-y-1">
-          <button
-            className="flex text-left text-sm"
-            onClick={() => setSelectedMenuItem('Fairness Analysis')}
-          >
-            Fairness Analysis
-          </button>
-          <button
-            className="flex text-left text-sm"
-            onClick={() => setSelectedMenuItem('Racial Analysis')}
-          >
-            Racial Analysis
-          </button>
-        </div>
-      )}
+    <Card className="h-[calc(100vh-2rem)] w-full max-w-[16rem] p-4 shadow-xl shadow-blue-gray-900/5 overflow-y-auto">
+      <List>
+        {/* State Details */}
+        <Accordion
+          open={open === "stateDetails"}
+          icon={
+            <ChevronDownIcon
+              strokeWidth={2.5}
+              className={`mx-auto h-4 w-4 transition-transform ${
+                open === "stateDetails" ? "rotate-180" : ""
+              }`}
+            />
+          }
+        >
+          <ListItem className="p-0" selected={open === "stateDetails"}>
+            <AccordionHeader onClick={() => {handleOpen("stateDetails"); setSelectedMenuItem("State Details");}} className="border-b-0 p-3">
+              <ListItemPrefix className="pr-2"> {/* Added padding-right */}
+                <HomeIcon className="h-5 w-5" />
+              </ListItemPrefix>
+              <Typography color="blue-gray" className="mr-auto font-normal text-xl">
+                State Details
+              </Typography>
+            </AccordionHeader>
+          </ListItem>
+          {open === "stateDetails" && (
+            <AccordionBody className="py-1 pl-6">
+              <List className="p-0 space-y-1">
+                <ListItem onClick={() => setSelectedMenuItem("Fairness Analysis")}>
+                  Fairness Analysis
+                </ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Racial Analysis")}>
+                  Racial Analysis
+                </ListItem>
+              </List>
+            </AccordionBody>
+          )}
+        </Accordion>
 
-      {/* Plans */}
-      <button
-        className="flex text-left font-medium mt-2"
-        onClick={() => {
-          toggleMenu('plans');
-        }}
-      >
-        Plans
-      </button>
-      {expanded === 'plans' && (
-        <div className="pl-4 space-y-1">
-          <button
-            className="flex text-left text-sm"
-            onClick={() => setSelectedMenuItem('Select')}
-          >
-            Select
-          </button>
-          <button
-            className="flex text-left text-sm"
-            onClick={() => setSelectedMenuItem('Compute')}
-          >
-            Compute
-          </button>
-          <button
-            className="flex text-left text-sm"
-            onClick={() => setSelectedMenuItem('Upload')}
-          >
-            Upload
-          </button>
-        </div>
-      )}
+        {/* Plans */}
+        <Accordion
+          open={open === "plans"}
+          icon={
+            <ChevronDownIcon
+              strokeWidth={2.5}
+              className={`mx-auto h-4 w-4 transition-transform ${
+                open === "plans" ? "rotate-180" : ""
+              }`}
+            />
+          }
+        >
+          <ListItem className="p-0" selected={open === "plans"}>
+            <AccordionHeader onClick={() => handleOpen("plans")} className="border-b-0 p-3">
+              <ListItemPrefix className="pr-2"> {/* Added padding-right */}
+                <GlobeAmericasIcon className="h-5 w-5" />
+              </ListItemPrefix>
+              <Typography color="blue-gray" className="mr-auto font-normal text-xl">
+                Plans
+              </Typography>
+            </AccordionHeader>
+          </ListItem>
+          {open === "plans" && (
+            <AccordionBody className="py-1 pl-6">
+              <List className="p-0 space-y-1">
+                <ListItem onClick={() => setSelectedMenuItem("Select")}>Select</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Compute")}>Compute</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Upload")}>Upload</ListItem>
+              </List>
+            </AccordionBody>
+          )}
+        </Accordion>
 
-      {/* MMD Analysis */}
-      <button
-        className="flex text-left font-medium mt-2"
-        onClick={() => {
-          toggleMenu('mmdAnalysis');
-          setSelectedMenuItem('MMD Analysis');
-        }}
-      >
-        MMD Analysis
-      </button>
-    </div>
+        {/* MMD Analysis */}
+        <ListItem onClick={() => setSelectedMenuItem("MMD Analysis")}>
+          <ListItemPrefix className="pr-2"> {/* Added padding-right */}
+            <UserCircleIcon className="h-5 w-5" />
+          </ListItemPrefix>
+          <Typography color="blue-gray" className="mr-auto font-normal text-xl">
+            MMD Analysis
+          </Typography>
+        </ListItem>
+      </List>
+    </Card>
   );
 }
 
-export default LeftNav;
+export default MultiLevelSidebar;

@@ -74,7 +74,7 @@ function StateDetails() {
       </div>
 
       {/* Tabs Section */}
-      <div className="flex gap-4 border-b border-gray-300">
+      <div className="flex gap-4 border-b border-gray-300  ">
         {(selectedOption === 'State' ? stateTabs : districtTabs).map((tab) => (
           <button
             key={tab}

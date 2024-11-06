@@ -13,6 +13,7 @@ function MainPanel({ selectedMenuItem }) {
 
   // Define sub-tabs for each main menu item
   const subTabs = {
+    'State Details' : ['Summary', 'Voting Data', 'Demographic Data', 'Minority Population', 'Income Level Data'],
     'Fairness Analysis': ['Summary', 'Vote Seat Share Curve', 'Ecological Inference', 'Box Whisker Plot'],
     'Racial Analysis': ['Summary', 'Vote Seat Share Curve', 'Precinct Analysis', 'Opportunity Districts', 'Box Whisker Plot'],
     'Select Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
@@ -30,6 +31,8 @@ function MainPanel({ selectedMenuItem }) {
 
   const renderContent = () => {
     switch (selectedMenuItem) {
+      case 'State Details' :
+        return <StateDetails/>;
       case 'Fairness Analysis':
         return <FairnessAnalysis />;
       case 'Racial Analysis':

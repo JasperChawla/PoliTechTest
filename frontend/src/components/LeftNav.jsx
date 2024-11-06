@@ -25,7 +25,7 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
   };
 
   return (
-    <Card className="h-[calc(100vh-2rem)] w-full max-w-[16rem] p-4 shadow-xl shadow-blue-gray-900/5 overflow-y-auto">
+    <Card className="w-full max-w-[16rem] p-4 shadow-xl shadow-blue-gray-900/5 overflow-y-auto">
       <List>
         {/* State Details */}
         <Accordion

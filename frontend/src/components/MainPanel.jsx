@@ -99,6 +99,7 @@ function MainPanel({ selectedMenuItem }) {
     <div className="w-3/5 bg-white p-4 relative">
       <div className="absolute inset-0 border border-gray-300 flex flex-col p-4 space-y-2">
         {/* Render scrollable sub-tabs with custom scrollbar */}
+        {selectedMenuItem !== 'State Details' && (
         <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden">
           {(subTabs[selectedMenuItem] || []).map((tab) => (
             <button
@@ -116,8 +117,9 @@ function MainPanel({ selectedMenuItem }) {
             </button>
           ))}
         </div>
+        )}
         {/* Render content based on selected main menu item */}
-        <div className="mt-4">
+        <div className={`${selectedMenuItem !== 'State Details' ? 'mt-4' : ''}`}>
           {renderContent()}
           <div className="mt-4">
             {/* Render sub-tab specific content */}

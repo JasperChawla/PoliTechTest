@@ -27,9 +27,9 @@ function StateDetails() {
   const toggleDropdown = () => setIsDropdownOpen(!isDropdownOpen);
 
   return (
-    <div className="flex flex-col items-center ">
+    <div className="flex flex-col items-center">
       {/* State and District Selection */}
-      <div className="flex items-center gap-6 mb-6 text-xl font-semibold">
+      <div className="flex items-center gap-6 mb-3 text-xl font-semibold">
         {/* State Button */}
         <button
           onClick={() => {
@@ -74,24 +74,24 @@ function StateDetails() {
       </div>
 
       {/* Tabs Section */}
-      <div className="flex gap-4 border-b border-gray-300  ">
+      <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden w-full max-w-3xl mb-4">
         {(selectedOption === 'State' ? stateTabs : districtTabs).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-sm ${activeTab === tab ? 'bg-gray-300 text-black' : 'bg-gray-100 text-gray-600'} rounded-t`}
+            className={`px-4 py-2 rounded-lg shadow-sm whitespace-nowrap
+                        transition duration-200
+                        ${
+                          activeTab === tab
+                            ? 'bg-blue-500 text-white font-semibold'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
           >
             {tab}
           </button>
         ))}
       </div>
 
-      {/* Content Section */}
-      <div className="p-2 border border-t-0 border-gray-300 w-full max-w-3xl mt-4 text-center">
-        <h2 className="text-lg font-bold mb-4">{selectedOption} - {activeTab}</h2>
-        <p>Displaying data for {activeTab} in {selectedOption === 'State' ? 'the state' : selectedDistrict}.</p>
-        {/* Replace this with actual data visualization and content */}
-      </div>
     </div>
   );
 }

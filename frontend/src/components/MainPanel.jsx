@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+
 import StateDetails from './mainPanels/StateDetails';
 import FairnessAnalysis from './mainPanels/FairnessAnalysis';
 import RacialAnalysis from './mainPanels/RacialAnalysis';
@@ -8,19 +9,39 @@ import UploadPlan from './mainPanels/UploadPlan';
 import MMDAnalysis from './mainPanels/MMDAnalysis';
 
 function MainPanel({ selectedMenuItem }) {
+  const [activeTab, setActiveTab] = useState('');
+
+  // Define sub-tabs for each main menu item
+  const subTabs = {
+    'State Details' : ['Summary', 'Voting Data', 'Demographic Data', 'Minority Population', 'Income Level Data'],
+    'Fairness Analysis': ['Summary', 'Vote Seat Share Curve', 'Ecological Inference', 'Box Whisker Plot'],
+    'Racial Analysis': ['Summary', 'Vote Seat Share Curve', 'Precinct Analysis', 'Opportunity Districts', 'Box Whisker Plot'],
+    'Select Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
+    'Compute Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
+    'Upload Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
+    'MMD Analysis': ['Tab1', 'Tab2', 'Tab3', 'Tab4', 'Tab5', 'Tab6'],
+  };
+
+  // Set active tab to the first sub-tab of the selected menu item if it changes
+  useEffect(() => {
+    if (selectedMenuItem && subTabs[selectedMenuItem]) {
+      setActiveTab(subTabs[selectedMenuItem][0]); // Default to the first tab for the selected menu item
+    }
+  }, [selectedMenuItem]);
+
   const renderContent = () => {
     switch (selectedMenuItem) {
-      case 'State Details':
-        return <StateDetails />;
+      case 'State Details' :
+        return <StateDetails/>;
       case 'Fairness Analysis':
         return <FairnessAnalysis />;
       case 'Racial Analysis':
         return <RacialAnalysis />;
-      case 'Select':
+      case 'Select Plan':
         return <SelectPlan />;
-      case 'Compute':
+      case 'Compute Plan':
         return <ComputePlan />;
-      case 'Upload':
+      case 'Upload Plan':
         return <UploadPlan />;
       case 'MMD Analysis':
         return <MMDAnalysis />;
@@ -29,11 +50,80 @@ function MainPanel({ selectedMenuItem }) {
     }
   };
 
+  const renderSubTabContent = () => {
+    switch (activeTab) {
+      case 'Summary':
+        return <div>Summary Content</div>;
+      case 'Vote Seat Share Curve':
+        return <div>Vote Seat Share Curve Content</div>;
+      case 'Ecological Inference':
+        return <div>Ecological Inference Content</div>;
+      case 'Box Whisker Plot':
+        return <div>Box Whisker Plot Content</div>;
+      case 'Precinct Analysis':
+        return <div>Precinct Analysis Content</div>;
+      case 'Opportunity Districts':
+        return <div>Opportunity Districts Content</div>;
+      case 'Voting Data':
+        return <div>Voting Data Content</div>;
+      case 'Demographic Data':
+        return <div>Demographic Data Content</div>;
+      case 'Minority Population':
+        return <div>Minority Population Content</div>;
+      case 'Income Level Data':
+        return <div>Income Level Data Content</div>;
+      case 'Plan Overview':
+        return <div>Plan Overview Content</div>;
+      case 'Compare Plans':
+        return <div>Compare Plans Content</div>;
+      case 'Upload New Plan':
+        return <div>Upload New Plan Content</div>;
+      case 'Tab1':
+        return <div>Tab1 Content for MMD Analysis</div>;
+      case 'Tab2':
+        return <div>Tab2 Content for MMD Analysis</div>;
+      case 'Tab3':
+        return <div>Tab3 Content for MMD Analysis</div>;
+      case 'Tab4':
+        return <div>Tab4 Content for MMD Analysis</div>;
+      case 'Tab5':
+        return <div>Tab5 Content for MMD Analysis</div>;
+      case 'Tab6':
+        return <div>Tab6 Content for MMD Analysis</div>;
+      default:
+        return <div>Select a sub-tab to view content</div>;
+    }
+  };
+
   return (
     <div className="w-3/5 bg-white p-4 relative">
       <div className="absolute inset-0 border border-gray-300 flex flex-col p-4 space-y-2">
-        <h2 className="text-lg font-bold">Selected Menu Item:</h2>
-        {renderContent()}
+        {/* Render scrollable sub-tabs with custom scrollbar */}
+        <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden">
+          {(subTabs[selectedMenuItem] || []).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-2 rounded-lg shadow-sm whitespace-nowrap
+                          transition duration-200
+                          ${
+                            activeTab === tab
+                              ? 'bg-blue-500 text-white font-semibold'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+        {/* Render content based on selected main menu item */}
+        <div className="mt-4">
+          {renderContent()}
+          <div className="mt-4">
+            {/* Render sub-tab specific content */}
+            {renderSubTabContent()}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -17,12 +17,12 @@ const states = [
 
 function TopNav() {
   return (
-    <div className="w-full bg-gray-100 p-4 flex justify-between items-center shadow">
+    <div className="w-full bg-gray-100 p-2 flex justify-between items-center shadow">
       <h1 className="text-2xl font-bold text-red-600">Politech</h1>
       <div className="flex items-center gap-6">
         {/* Classic Dropdown Menu for State Selection */}
         <select
-          className="text-gray-700 border border-gray-300 rounded p-2 w-56"
+          className="text-gray-700 border border-gray-300 rounded p-2 w-40 h-9"
           onChange={(e) => console.log(e.target.value)} // Handle state change
         >
           <option value="">Select a State</option> {/* Placeholder option */}

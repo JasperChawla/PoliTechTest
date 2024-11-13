@@ -1,9 +1,5 @@
-import React from 'react';
-import {
-  AdjustmentsHorizontalIcon,
-  ArrowRightStartOnRectangleIcon,
-  ArrowPathIcon,
-} from '@heroicons/react/24/solid';
+import React, { useState } from 'react';
+import { AdjustmentsHorizontalIcon, ArrowRightStartOnRectangleIcon, ArrowPathIcon } from '@heroicons/react/24/solid';
 
 const states = [
   "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
@@ -15,7 +11,16 @@ const states = [
   "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
 ];
 
-function TopNav() {
+function TopNav({ onStateSelect }) {
+  const [selectedState, setSelectedState] = useState("Minnesota"); // Default to no state selected
+
+  const handleStateChange = (state) => {
+    setSelectedState(state);
+    if (onStateSelect) {
+      onStateSelect(state); // Pass selected state to parent component (MapPanel)
+    }
+  };
+
   return (
     <div className="w-full bg-gray-100 p-2 flex justify-between items-center shadow">
       <h1 className="text-2xl font-bold text-red-600">Politech</h1>
@@ -23,7 +28,8 @@ function TopNav() {
         {/* Classic Dropdown Menu for State Selection */}
         <select
           className="text-gray-700 border border-gray-300 rounded p-2 w-40 h-9"
-          onChange={(e) => console.log(e.target.value)} // Handle state change
+          value={selectedState}
+          onChange={(e) => handleStateChange(e.target.value)} // Handle state change
         >
           <option value="">Select a State</option> {/* Placeholder option */}
           {states.map((state, index) => (

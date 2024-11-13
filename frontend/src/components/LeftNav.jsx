@@ -54,13 +54,13 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
             <List className="p-0 text-black">
               <ListItem
                 onClick={() => setSelectedMenuItem("Fairness Analysis")}
-                className="text-base !py-0 !px-0"
+                className="text-base"
               >
                 Fairness Analysis
               </ListItem>
               <ListItem
                 onClick={() => setSelectedMenuItem("Racial Analysis")}
-                className="text-base !py-0 !px-0"
+                className="text-base"
               >
                 Racial Analysis
               </ListItem>
@@ -94,9 +94,9 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
           {open === "plans" && (
             <AccordionBody className="py-0.5 pl-2">
               <List className="p-0 text-black">
-                <ListItem onClick={() => setSelectedMenuItem("Select")}className="text-base !py-0 !px-0">Select</ListItem>
-                <ListItem onClick={() => setSelectedMenuItem("Compute")}className="text-base !py-0 !px-0">Compute</ListItem>
-                <ListItem onClick={() => setSelectedMenuItem("Upload")}className="text-base !py-0 !px-0">Upload</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Select")}className="text-base">Select</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Compute")}className="text-base">Compute</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Upload")}className="text-base">Upload</ListItem>
               </List>
             </AccordionBody>
           )}

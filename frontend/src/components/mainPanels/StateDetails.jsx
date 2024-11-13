@@ -29,7 +29,7 @@ function StateDetails() {
   return (
     <div className="flex flex-col items-center">
       {/* State and District Selection */}
-      <div className="flex items-center gap-6 mb-3 text-xl font-semibold">
+      <div className="flex items-center gap-6 mb-3 text-xl font-bold">
         {/* State Button */}
         <button
           onClick={() => {
@@ -74,7 +74,7 @@ function StateDetails() {
       </div>
 
       {/* Tabs Section */}
-      <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden w-full max-w-3xl mb-4">
+      <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden w-full font-semibold max-w-3xl mb-4">
         {(selectedOption === 'State' ? stateTabs : districtTabs).map((tab) => (
           <button
             key={tab}
@@ -83,8 +83,8 @@ function StateDetails() {
                         transition duration-200
                         ${
                           activeTab === tab
-                            ? 'bg-blue-500 text-white font-semibold'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            ? 'bg-blue-500 text-white font-bold'
+                            : 'bg-gray-100 text-black-600 hover:bg-gray-200'
                         }`}
           >
             {tab}

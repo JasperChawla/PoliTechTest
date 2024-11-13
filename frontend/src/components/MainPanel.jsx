@@ -106,11 +106,11 @@ function MainPanel({ selectedMenuItem }) {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 rounded-lg shadow-sm whitespace-nowrap
-                          transition duration-200
+                          transition duration-200 font-semibold 
                           ${
                             activeTab === tab
-                              ? 'bg-blue-500 text-white font-semibold'
-                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                              ? 'bg-blue-500 text-white font-bold'
+                              : 'bg-gray-100 text-black-600 hover:bg-gray-200'
                           }`}
             >
               {tab}

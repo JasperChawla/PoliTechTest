@@ -39,7 +39,7 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
             />
           }
         >
-          <ListItem className="px-0 py-0.5" selected={open === "stateDetails"}>
+          <ListItem className="px-0 py-1" selected={open === "stateDetails"}>
             <AccordionHeader onClick={() => {handleOpen("stateDetails"); setSelectedMenuItem("State Details");}} className="border-b-0 p-0.25">
               <ListItemPrefix className="pr-2"> {/* Added padding-right */}
                 <HomeIcon className="h-5 w-5" />
@@ -51,16 +51,16 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
           </ListItem>
           {open === "stateDetails" && (
             <AccordionBody className="py-0 pl-2">
-            <List className="p-0 text-black">
+            <List className="py-1 text-black">
               <ListItem
                 onClick={() => setSelectedMenuItem("Fairness Analysis")}
-                className="text-base"
+                className="text-base py-1"
               >
                 Fairness Analysis
               </ListItem>
               <ListItem
                 onClick={() => setSelectedMenuItem("Racial Analysis")}
-                className="text-base"
+                className="text-base py-1"
               >
                 Racial Analysis
               </ListItem>
@@ -81,7 +81,7 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
             />
           }
         >
-          <ListItem className="px-0 py-0.5" selected={open === "plans"}>
+          <ListItem className="px-0 py-1" selected={open === "plans"}>
             <AccordionHeader onClick={() => handleOpen("plans")} className="border-b-0 p-0.25">
               <ListItemPrefix className="pr-1"> {/* Added padding-right */}
                 <GlobeAmericasIcon className="h-5 w-5" />
@@ -92,11 +92,11 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
             </AccordionHeader>
           </ListItem>
           {open === "plans" && (
-            <AccordionBody className="py-0.5 pl-2">
+            <AccordionBody className="py-0 pl-2">
               <List className="p-0 text-black">
-                <ListItem onClick={() => setSelectedMenuItem("Select")}className="text-base">Select</ListItem>
-                <ListItem onClick={() => setSelectedMenuItem("Compute")}className="text-base">Compute</ListItem>
-                <ListItem onClick={() => setSelectedMenuItem("Upload")}className="text-base">Upload</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Select Plan")}className="text-base py-1">Select</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Compute Plan")}className="text-base py-1">Compute</ListItem>
+                <ListItem onClick={() => setSelectedMenuItem("Upload Plan")}className="text-base py-1">Upload</ListItem>
               </List>
             </AccordionBody>
           )}

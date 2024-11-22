@@ -73,7 +73,7 @@ function MainPanel({ selectedMenuItem }) {
       case 'Income Level Data':
         return <div>Income Level Data Content</div>;
       case 'Plan Overview':
-        return <div>Plan Overview Content</div>;
+        return <div></div>;
       case 'Compare Plans':
         return <div>Compare Plans Content</div>;
       case 'Upload New Plan':
@@ -99,7 +99,7 @@ function MainPanel({ selectedMenuItem }) {
     <div className="w-3/5 bg-white p-4 relative">
       <div className="absolute inset-0 border border-gray-300 flex flex-col p-4 space-y-2">
         {/* Render scrollable sub-tabs with custom scrollbar */}
-        {selectedMenuItem !== 'State Details' && (
+        {(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') && (
         <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden">
           {(subTabs[selectedMenuItem] || []).map((tab) => (
             <button
@@ -119,7 +119,7 @@ function MainPanel({ selectedMenuItem }) {
         </div>
         )}
         {/* Render content based on selected main menu item */}
-        <div className={`${selectedMenuItem !== 'State Details' ? 'mt-4' : ''}`}>
+        <div className={`${(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan')  ? 'mt-4' : ''}`}>
           {renderContent()}
           <div className="mt-4">
             {/* Render sub-tab specific content */}

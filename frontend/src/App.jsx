@@ -24,7 +24,7 @@ function App() {
     setDemographicData('');
     setMapData('');
     setCandidateData('');
-  })
+  }, []);
 
   const handleSetDemographic = useCallback((data) => {
     setDemographicData(data);
@@ -45,7 +45,7 @@ function App() {
     <div className="h-screen w-screen flex flex-col">
       <TopNav onStateSelect={handleStateSelect} />
       <div className="flex flex-1">
-        <LeftNav setSelectedMenuItem={handleSelectedMenuItem} />
+        <LeftNav handleSelectedMenuItem={handleSelectedMenuItem} />
         <div className="flex flex-1">
           <MainPanel
             selectedMenuItem={selectedMenuItem}

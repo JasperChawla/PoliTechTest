@@ -1,25 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import TopNav from './components/TopNav';
 import LeftNav from './components/LeftNav';
 import MainPanel from './components/MainPanel';
 import MapPanel from './components/MapPanel';
+import ChoroplethMap from './components/ecologicalInference/choroplethMap';
 
 function App() {
   const [selectedMenuItem, setSelectedMenuItem] = useState('');
-  const [selectedState, setSelectedState] = useState("");
+  const [selectedState, setSelectedState] = useState('');
+  const [demographic, setDemographicData] = useState('');
+  const [candidate, setCandidateData] = useState('');
+  const [mapData, setMapData] = useState(null);
 
-  const handleStateSelect = (state) => {
+  const handleStateSelect = useCallback((state) => {
     setSelectedState(state);
-  };
+    setDemographicData('');
+    setMapData('');
+    setCandidateData('');
+  }, []);
+
+  const handleSelectedMenuItem = useCallback((data) => {
+    setSelectedMenuItem(data);
+    setDemographicData('');
+    setMapData('');
+    setCandidateData('');
+  })
+
+  const handleSetDemographic = useCallback((data) => {
+    setDemographicData(data);
+    console.log("Demo:", data)
+  }, []);
+
+  const handleSetCandidate = useCallback((data) => {
+    setCandidateData(data);
+    console.log("Candi:", data)
+  }, []);
+
+  const handleSetMapData = useCallback((data) => {
+    setMapData(data);
+    console.log("Map:", data)
+  }, []);
 
   return (
     <div className="h-screen w-screen flex flex-col">
-      <TopNav onStateSelect={setSelectedState} />
+      <TopNav onStateSelect={handleStateSelect} />
       <div className="flex flex-1">
-        <LeftNav setSelectedMenuItem={setSelectedMenuItem} />
+        <LeftNav setSelectedMenuItem={handleSelectedMenuItem} />
         <div className="flex flex-1">
-          <MainPanel selectedMenuItem={selectedMenuItem} />
-          <MapPanel selectedState={selectedState}/>
+          <MainPanel
+            selectedMenuItem={selectedMenuItem}
+            onDemoData={handleSetDemographic}
+            onCandiData={handleSetCandidate}
+            onMapData={handleSetMapData}
+          />
+          {demographic && candidate && mapData ? (
+            <ChoroplethMap
+              data={mapData}
+              demographic={demographic}
+              candidate={candidate}
+            />
+          ) : (
+            <MapPanel selectedState={selectedState} />
+          )}
         </div>
       </div>
     </div>

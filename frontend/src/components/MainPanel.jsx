@@ -9,7 +9,7 @@ import UploadPlan from './mainPanels/UploadPlan';
 import MMDAnalysis from './mainPanels/MMDAnalysis';
 import EcoInference from './mainPanels/EcoInference';
 
-function MainPanel({ selectedMenuItem }) {
+function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
   const [activeTab, setActiveTab] = useState('');
 
   // Define sub-tabs for each main menu item
@@ -51,6 +51,13 @@ function MainPanel({ selectedMenuItem }) {
     }
   };
 
+  useEffect(() => {
+    if (activeTab!== "Ecological Inference")
+    onMapData('');
+    onCandiData('');
+    onDemoData('');
+  }, [activeTab]);
+
   const renderSubTabContent = () => {
     switch (activeTab) {
       case 'Summary':
@@ -58,7 +65,7 @@ function MainPanel({ selectedMenuItem }) {
       case 'Vote Seat Share Curve':
         return <div>Vote Seat Share Curve Content</div>;
       case 'Ecological Inference':
-        return <EcoInference/>;
+        return <EcoInference onMapData2 = {onMapData} onDemoData2 = {onDemoData} onCandiData2={onCandiData} />;
       case 'Box Whisker Plot':
         return <div>Box Whisker Plot Content</div>;
       case 'Precinct Analysis':

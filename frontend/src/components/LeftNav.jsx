@@ -17,7 +17,7 @@ import {
   ChevronDownIcon,
 } from "@heroicons/react/24/solid";
 
-function MultiLevelSidebar({ setSelectedMenuItem }) {
+function MultiLevelSidebar({ handleSelectedMenuItem }) {
   const [open, setOpen] = useState(null);
 
   const handleOpen = (value) => {
@@ -40,7 +40,7 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
           }
         >
           <ListItem className="px-0 py-1" selected={open === "stateDetails"}>
-            <AccordionHeader onClick={() => {handleOpen("stateDetails"); setSelectedMenuItem("State Details");}} className="border-b-0 p-0.25">
+            <AccordionHeader onClick={() => {handleOpen("stateDetails"); handleSelectedMenuItem("State Details");}} className="border-b-0 p-0.25">
               <ListItemPrefix className="pr-2"> {/* Added padding-right */}
                 <HomeIcon className="h-5 w-5" />
               </ListItemPrefix>
@@ -53,13 +53,13 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
             <AccordionBody className="py-0 pl-2">
             <List className="py-1 text-black">
               <ListItem
-                onClick={() => setSelectedMenuItem("Fairness Analysis")}
+                onClick={() => handleSelectedMenuItem("Fairness Analysis")}
                 className="text-base py-1"
               >
                 Fairness Analysis
               </ListItem>
               <ListItem
-                onClick={() => setSelectedMenuItem("Racial Analysis")}
+                onClick={() => handleSelectedMenuItem("Racial Analysis")}
                 className="text-base py-1"
               >
                 Racial Analysis
@@ -94,16 +94,16 @@ function MultiLevelSidebar({ setSelectedMenuItem }) {
           {open === "plans" && (
             <AccordionBody className="py-0 pl-2">
               <List className="p-0 text-black">
-                <ListItem onClick={() => setSelectedMenuItem("Select Plan")}className="text-base py-1">Select</ListItem>
-                <ListItem onClick={() => setSelectedMenuItem("Compute Plan")}className="text-base py-1">Compute</ListItem>
-                <ListItem onClick={() => setSelectedMenuItem("Upload Plan")}className="text-base py-1">Upload</ListItem>
+                <ListItem onClick={() => handleSelectedMenuItem("Select Plan")}className="text-base py-1">Select</ListItem>
+                <ListItem onClick={() => handleSelectedMenuItem("Compute Plan")}className="text-base py-1">Compute</ListItem>
+                <ListItem onClick={() => handleSelectedMenuItem("Upload Plan")}className="text-base py-1">Upload</ListItem>
               </List>
             </AccordionBody>
           )}
         </Accordion>
 
         {/* MMD Analysis */}
-        <ListItem className="px-0 py-0.5" onClick={() => setSelectedMenuItem("MMD Analysis")}>
+        <ListItem className="px-0 py-0.5" onClick={() => handleSelectedMenuItem("MMD Analysis")}>
           <ListItemPrefix className="pr-1"> {/* Added padding-right */}
             <UserCircleIcon className="h-5 w-5" />
           </ListItemPrefix>

@@ -6,19 +6,30 @@ import DataSwapButtons from '../ecologicalInference/dataSwapButtons';
 import ChoroplethMap from '../ecologicalInference/choroplethMap';
 import DensityPlot from '../ecologicalInference/densityPlot';
 
-function EcoInference(){
-
-    const [EIData, setEIData] = useState('');  // EI data has the PPM(Post Posterior Mean, AKA estimated average) of each group and candidate
+function EcoInference({ onMapData2, onDemoData2, onCandiData2}){
+    const [mapData, setMapData] = useState(null);
+    const [EIData, setEIData] = useState('');  
     const [candidates, setCandidates] = useState('');
     const [demographics, setDemographics] = useState('');
     const [precincts, setPrecincts] = useState('');
-    const [candidate, setCandidate] = useState('');
-    const [demographic, setDemographic] = useState('');
+    const [candidate, setCandidate] = useState('Perdue');
+    const [demographic, setDemographic] = useState('Hispanic');
     const [precinct, setPrecinct] = useState(null); 
     const [specificPrecinctData, setSpecificPrecinctData] = useState('') 
     // const [abstain, setAbstain] = useState('');
   
     useEffect(() => {
+
+            fetch('data/Ossoff_Perdue.geojson')
+            .then(response => response.json())
+            .then((geojson) => {
+                setMapData(geojson);
+                console.log(geojson);
+            })
+            .catch(error => {
+                console.error('Error loading GeoJSON file:', error);
+            });
+
         // Load EI Data
         fetch('data/ei_data.csv')
           .then((response) => response.text())
@@ -72,22 +83,21 @@ function EcoInference(){
           });
       }, []);
 
+      // Pass data to App
+      useEffect(() => {
+        if (mapData && demographics && candidates) {
+            onMapData2?.(mapData);
+            onDemoData2?.(demographic);
+            onCandiData2?.(candidate);
+        }
+    }, [mapData, demographic, candidate, onMapData2, onDemoData2, onCandiData2]);
+    
+
     // if not all data is uploaded yet
-    if (EIData === '' || candidates === '' || demographics === '' || specificPrecinctData === '') { 
+    if (EIData === '' || candidates === '' || demographics === '' || specificPrecinctData === '' || mapData === null) { 
       return (
         <div>
-          <label htmlFor="EIData">EI Data </label>
-          <input type="file" onChange={(event) => handleDataFileChange(0, event)} style={{ marginLeft: '74px' }} id={"EIData"} />
-          <br></br>
-          {/* <label htmlFor="map">Map File </label>
-          <input type="file" onChange={(event) => handleMapFileChange(0, event)} style={{ marginLeft: '52px' }} id={"map"} />
-          <br></br> */}
-          <label htmlFor="data">Helper File </label>
-          <input type="file" onChange={(event) => handleHelperFileChange(0, event)} style={{ marginLeft: '48px' }} id={"helper"} />
-          <br></br>
-          <label htmlFor="data">Specific Precinct Data File </label>
-          <input type="file" onChange={(event) => handleSPDFileChange(0, event)} style={{ marginLeft: '12px' }} id={"spd"} />
-          <br></br>
+            Loading Data, Please wait..
         </div>
       );
     }
@@ -118,15 +128,6 @@ function EcoInference(){
             />
           </Grid>
   
-          {/* <Grid item="true" size={{ xs: 12, md: 6, lg: 6 }}  >
-            <ChoroplethMap
-              data={georgiaMapData}
-              demographic={demographic}
-              candidate={candidate}
-              setPrecinct={setPrecinct}
-            />
-          </Grid> 
-   */}
   
         </Grid>
       );

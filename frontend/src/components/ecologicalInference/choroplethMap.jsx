@@ -7,10 +7,9 @@ export default function ChoroplethMap({
     data,
     demographic,
     candidate,
-    setPrecinct,
-    margin = { top: 80, bottom: 50, right: 20, left: 100 }, // Adjust as needed
-    width = 1200 - margin.left - margin.right, // Adjust as needed
-    height = 800 - margin.top - margin.bottom, // Adjust as needed
+    margin = { top: 20, bottom: 40, right: 10, left: 0 }, // Adjust as needed
+    width = 500 - margin.left - margin.right, // Adjust as needed
+    height = 700 - margin.top - margin.bottom, // Adjust as needed
 }) {
 
 
@@ -19,6 +18,8 @@ export default function ChoroplethMap({
         d3.selectAll('#ChoroplethMap svg').remove();
 
         let selectedGroup = demographic[0] + '_' + candidate.substring(0, 3)
+
+        console.log(data);
 
         // console.log(selectedGroup)
         // Create SVG container for the map
@@ -102,28 +103,28 @@ export default function ChoroplethMap({
             .attr("y", height - (margin.bottom + 20))
             .style("font-size", "16px")
             .text(demographic + " Support for " + candidate)
-            .on("click", function (event, d) {
-                resetPrecinct(event, d);
-            });
+            // .on("click", function (event, d) {
+            //     resetPrecinct(event, d);
+            // });
 
         // Changes precinct
         function clickPrecinct(event, d) {
             console.log(d.properties["UNIQUE_ID"])
             console.log(d.properties[selectedGroup])
-            setPrecinct(d.properties["UNIQUE_ID"])
+            // setPrecinct(d.properties["UNIQUE_ID"])
         }
 
         // resets to show all precincts
-        function resetPrecinct(event, d) {
-            setPrecinct(null)
-        }
+        // function resetPrecinct(event, d) {
+        //     setPrecinct(null)
+        // }
 
 
     }, [data, demographic, candidate]);
 
 
     return (
-        <div width={width} height={height} id={"ChoroplethMap"} />
+        <div className='ml-6' width={width} height={height} id={"ChoroplethMap"} />
     );
 
 

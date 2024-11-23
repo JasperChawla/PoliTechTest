@@ -38,7 +38,7 @@ function StateDetails() {
           }}
           className={`px-6 py-2 rounded ${selectedOption === 'State' ? 'bg-gray-300 text-black' : 'text-gray-500'}`}
         >
-          Minnesota State
+          State
         </button>
 
         {/* District Dropdown */}

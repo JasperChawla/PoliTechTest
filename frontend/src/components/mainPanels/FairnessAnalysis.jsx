@@ -2,7 +2,7 @@ import React from 'react'
 
 function FairnessAnalysis() {
   return (
-    <div>FairnessAnalysis</div>
+    <></>
   )
 }
 

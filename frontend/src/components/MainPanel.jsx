@@ -7,6 +7,7 @@ import SelectPlan from './mainPanels/SelectPlan';
 import ComputePlan from './mainPanels/ComputePlan';
 import UploadPlan from './mainPanels/UploadPlan';
 import MMDAnalysis from './mainPanels/MMDAnalysis';
+import EcoInference from './mainPanels/EcoInference';
 
 function MainPanel({ selectedMenuItem }) {
   const [activeTab, setActiveTab] = useState('');
@@ -57,7 +58,7 @@ function MainPanel({ selectedMenuItem }) {
       case 'Vote Seat Share Curve':
         return <div>Vote Seat Share Curve Content</div>;
       case 'Ecological Inference':
-        return <div>Ecological Inference Content</div>;
+        return <EcoInference/>;
       case 'Box Whisker Plot':
         return <div>Box Whisker Plot Content</div>;
       case 'Precinct Analysis':

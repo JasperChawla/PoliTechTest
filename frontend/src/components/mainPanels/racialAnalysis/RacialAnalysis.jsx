@@ -2,7 +2,7 @@ import React from 'react'
 
 function RacialAnalysis() {
   return (
-    <div>RacialAnalysis</div>
+    <div></div>
   )
 }
 

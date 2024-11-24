@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 
-import StateDetails from './mainPanels/StateDetails';
-import FairnessAnalysis from './mainPanels/FairnessAnalysis';
-import RacialAnalysis from './mainPanels/RacialAnalysis';
-import SelectPlan from './mainPanels/SelectPlan';
-import ComputePlan from './mainPanels/ComputePlan';
-import UploadPlan from './mainPanels/UploadPlan';
-import MMDAnalysis from './mainPanels/MMDAnalysis';
-import EcoInference from './mainPanels/EcoInference';
+import StateDetails from './mainPanels/stateDetails/StateDetails';
+import FairnessAnalysis from './mainPanels/fairnessAnalysis/FairnessAnalysis';
+import RacialAnalysis from './mainPanels/racialAnalysis/RacialAnalysis';
+import SelectPlan from './mainPanels/selectPlan/SelectPlan';
+import ComputePlan from './mainPanels/computePlan/ComputePlan';
+import UploadPlan from './mainPanels/uploadPlan/UploadPlan';
+import MMDAnalysis from './mainPanels/MMDAnalysis/MMDAnalysis';
+import EcoInference from './mainPanels/fairnessAnalysis/subPanels/EcoInference';
+import BoxWhiskerPanel from './mainPanels/fairnessAnalysis/subPanels/BoxWhiskerPanel';
+import OpportunityDistricts from './mainPanels/racialAnalysis/subPanels/OpportunityDistricts';
 
 function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
   const [activeTab, setActiveTab] = useState('');
@@ -67,11 +69,11 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
       case 'Ecological Inference':
         return <EcoInference onMapData2 = {onMapData} onDemoData2 = {onDemoData} onCandiData2={onCandiData} />;
       case 'Box Whisker Plot':
-        return <div>Box Whisker Plot Content</div>;
+        return <BoxWhiskerPanel/>;
       case 'Precinct Analysis':
         return <div>Precinct Analysis Content</div>;
       case 'Opportunity Districts':
-        return <div>Opportunity Districts Content</div>;
+        return <OpportunityDistricts/>;
       case 'Voting Data':
         return <div>Voting Data Content</div>;
       case 'Demographic Data':

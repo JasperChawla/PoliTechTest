@@ -2,9 +2,8 @@ import React, { useState, useEffect } from 'react';
 import Papa from 'papaparse';
 import Grid from '@mui/material/Grid2'
 
-import DataSwapButtons from '../ecologicalInference/dataSwapButtons';
-import ChoroplethMap from '../ecologicalInference/choroplethMap';
-import DensityPlot from '../ecologicalInference/densityPlot';
+import DataSwapButtons from '../../utils/DataSwapButtons';
+import DensityPlot from '../../utils/plots/DensityPlot';
 
 function EcoInference({ onMapData2, onDemoData2, onCandiData2}){
     const [mapData, setMapData] = useState(null);

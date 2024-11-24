@@ -23,7 +23,7 @@ function TopNav({ onStateSelect }) {
 
   return (
     <div className="w-full bg-gray-100 p-2 flex justify-between items-center shadow">
-      <h1 className="text-2xl font-bold text-red-600">Politech</h1>
+      <h1 className="text-2xl font-bold"><span className="text-blue-700">Poli</span><span className="text-red-600">tech</span></h1>
       <span className="text-2xl font-bold text-black ml-6 flex justify-center">State: {selectedState}</span>
       <div className="flex items-center gap-6">
         {/* Classic Dropdown Menu for State Selection */}

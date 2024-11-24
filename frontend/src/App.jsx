@@ -3,7 +3,7 @@ import TopNav from './components/TopNav';
 import LeftNav from './components/LeftNav';
 import MainPanel from './components/MainPanel';
 import MapPanel from './components/MapPanel';
-import ChoroplethMap from './components/ecologicalInference/choroplethMap';
+import ChoroplethMap from './components/mainPanels/utils/plots/ChoroplethMap';
 
 function App() {
   const [selectedMenuItem, setSelectedMenuItem] = useState('');

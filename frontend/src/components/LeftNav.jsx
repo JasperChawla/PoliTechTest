@@ -13,15 +13,20 @@ import {
   HomeIcon,
   GlobeAmericasIcon,
   UserCircleIcon,
-  ChevronRightIcon,
   ChevronDownIcon,
 } from "@heroicons/react/24/solid";
 
 function MultiLevelSidebar({ handleSelectedMenuItem }) {
   const [open, setOpen] = useState(null);
+  const [selectedTab, setSelectedTab] = useState(""); // State to track the selected tab
 
   const handleOpen = (value) => {
     setOpen(open === value ? null : value);
+  };
+
+  const handleTabClick = (tabName) => {
+    setSelectedTab(tabName); // Update the selected tab
+    handleSelectedMenuItem(tabName); // Call the parent handler
   };
 
   return (
@@ -39,33 +44,53 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
             />
           }
         >
-          <ListItem className="px-0 py-1" selected={open === "stateDetails"}>
-            <AccordionHeader onClick={() => {handleOpen("stateDetails"); handleSelectedMenuItem("State Details");}} className="border-b-0 p-0.25">
-              <ListItemPrefix className="pr-2"> {/* Added padding-right */}
+          <ListItem
+            className={`px-0 py-1 ${
+              selectedTab === "State Details" ? "bg-gray-200" : ""
+            }`}
+            selected={open === "stateDetails"}
+          >
+            <AccordionHeader
+              onClick={() => {
+                handleOpen("stateDetails");
+                handleTabClick("State Details");
+              }}
+              className="border-b-0 p-0.25"
+            >
+              <ListItemPrefix className="pr-2">
+                {" "}
+                {/* Added padding-right */}
                 <HomeIcon className="h-5 w-5" />
               </ListItemPrefix>
-              <Typography color="blue-gray" className="mr-auto font-normal text-lg">
+              <Typography
+                color="blue-gray"
+                className="mr-auto font-normal text-lg"
+              >
                 State Details
               </Typography>
             </AccordionHeader>
           </ListItem>
           {open === "stateDetails" && (
             <AccordionBody className="py-0 pl-2">
-            <List className="py-1 text-black">
-              <ListItem
-                onClick={() => handleSelectedMenuItem("Fairness Analysis")}
-                className="text-base py-1"
-              >
-                Fairness Analysis
-              </ListItem>
-              <ListItem
-                onClick={() => handleSelectedMenuItem("Racial Analysis")}
-                className="text-base py-1"
-              >
-                Racial Analysis
-              </ListItem>
-            </List>
-          </AccordionBody>
+              <List className="py-1 text-black">
+                <ListItem
+                  onClick={() => handleTabClick("Fairness Analysis")}
+                  className={`text-base py-1 ${
+                    selectedTab === "Fairness Analysis" ? "bg-gray-200" : ""
+                  }`}
+                >
+                  Fairness Analysis
+                </ListItem>
+                <ListItem
+                  onClick={() => handleTabClick("Racial Analysis")}
+                  className={`text-base py-1 ${
+                    selectedTab === "Racial Analysis" ? "bg-gray-200" : ""
+                  }`}
+                >
+                  Racial Analysis
+                </ListItem>
+              </List>
+            </AccordionBody>
           )}
         </Accordion>
 
@@ -81,12 +106,28 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
             />
           }
         >
-          <ListItem className="px-0 py-1" selected={open === "plans"}>
-            <AccordionHeader onClick={() => handleOpen("plans")} className="border-b-0 p-0.25">
-              <ListItemPrefix className="pr-1"> {/* Added padding-right */}
+          <ListItem
+            className={`px-0 py-1 ${
+              selectedTab === "Plans" ? "bg-gray-200" : ""
+            }`}
+            selected={open === "plans"}
+          >
+            <AccordionHeader
+              onClick={() => {
+                handleOpen("plans");
+                handleTabClick("Plans");
+              }}
+              className="border-b-0 p-0.25"
+            >
+              <ListItemPrefix className="pr-1">
+                {" "}
+                {/* Added padding-right */}
                 <GlobeAmericasIcon className="h-5 w-5" />
               </ListItemPrefix>
-              <Typography color="blue-gray" className="mr-auto font-normal text-lg">
+              <Typography
+                color="blue-gray"
+                className="mr-auto font-normal text-lg"
+              >
                 Plans
               </Typography>
             </AccordionHeader>
@@ -94,17 +135,45 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
           {open === "plans" && (
             <AccordionBody className="py-0 pl-2">
               <List className="p-0 text-black">
-                <ListItem onClick={() => handleSelectedMenuItem("Select Plan")}className="text-base py-1">Select</ListItem>
-                <ListItem onClick={() => handleSelectedMenuItem("Compute Plan")}className="text-base py-1">Compute</ListItem>
-                <ListItem onClick={() => handleSelectedMenuItem("Upload Plan")}className="text-base py-1">Upload</ListItem>
+                <ListItem
+                  onClick={() => handleTabClick("Select Plan")}
+                  className={`text-base py-1 ${
+                    selectedTab === "Select Plan" ? "bg-gray-200" : ""
+                  }`}
+                >
+                  Select
+                </ListItem>
+                <ListItem
+                  onClick={() => handleTabClick("Compute Plan")}
+                  className={`text-base py-1 ${
+                    selectedTab === "Compute Plan" ? "bg-gray-200" : ""
+                  }`}
+                >
+                  Compute
+                </ListItem>
+                <ListItem
+                  onClick={() => handleTabClick("Upload Plan")}
+                  className={`text-base py-1 ${
+                    selectedTab === "Upload Plan" ? "bg-gray-200" : ""
+                  }`}
+                >
+                  Upload
+                </ListItem>
               </List>
             </AccordionBody>
           )}
         </Accordion>
 
         {/* MMD Analysis */}
-        <ListItem className="px-0 py-0.5" onClick={() => handleSelectedMenuItem("MMD Analysis")}>
-          <ListItemPrefix className="pr-1"> {/* Added padding-right */}
+        <ListItem
+          className={`px-0 py-0.5 ${
+            selectedTab === "MMD Analysis" ? "bg-gray-200" : ""
+          }`}
+          onClick={() => handleTabClick("MMD Analysis")}
+        >
+          <ListItemPrefix className="pr-1">
+            {" "}
+            {/* Added padding-right */}
             <UserCircleIcon className="h-5 w-5" />
           </ListItemPrefix>
           <Typography color="blue-gray" className="mr-auto font-normal text-lg">

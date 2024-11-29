@@ -93,7 +93,7 @@ const VoteSeatShareCurve = () => {
     // Calculate Symmetry and Responsiveness
     curveDataRep.forEach((point, i) => {
       if (point.x >= 0.45 && point.x <= 0.55) {
-        symmetry += Math.abs(point.y - curveDataDem[i]?.y || 0);
+        symmetry += (point.y - curveDataDem[i]?.y || 0);
         const slope = (point.y - prevSlope) / SWING_CONST;
         responsiveness += slope;
         prevSlope = point.y;

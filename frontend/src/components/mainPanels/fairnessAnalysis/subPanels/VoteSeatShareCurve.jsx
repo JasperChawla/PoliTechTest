@@ -219,7 +219,7 @@ const VoteSeatShareCurve = () => {
 
   return (
     <div style={containerStyle}>
-      <h3 style={{ textAlign: "center", color: "black" }}>Seats-Votes Curve</h3>
+      <h3 style={{ textAlign: "center", color: "black" }}>Vote Seat Share Curve</h3>
       <div style={annotationStyle}>
         <strong>Partisan Bias:</strong> {metrics.partisanBias}%<br />
         <strong>Symmetry:</strong> {metrics.symmetry}%<br />

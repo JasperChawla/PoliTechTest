@@ -45,7 +45,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
           }
         >
           <ListItem
-            className={`px-0 py-1 ${
+            className={`px-1 py-1 ${
               selectedTab === "State Details" ? "bg-gray-200" : ""
             }`}
             selected={open === "stateDetails"}
@@ -75,7 +75,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
               <List className="py-1 text-black">
                 <ListItem
                   onClick={() => handleTabClick("Fairness Analysis")}
-                  className={`text-base py-1 ${
+                  className={`text-base px-1 py-1 ${
                     selectedTab === "Fairness Analysis" ? "bg-gray-200" : ""
                   }`}
                 >
@@ -83,7 +83,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
                 </ListItem>
                 <ListItem
                   onClick={() => handleTabClick("Racial Analysis")}
-                  className={`text-base py-1 ${
+                  className={`text-base px-1 py-1 ${
                     selectedTab === "Racial Analysis" ? "bg-gray-200" : ""
                   }`}
                 >
@@ -107,7 +107,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
           }
         >
           <ListItem
-            className={`px-0 py-1 ${
+            className={`px-1 py-1 ${
               selectedTab === "Plans" ? "bg-gray-200" : ""
             }`}
             selected={open === "plans"}
@@ -137,7 +137,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
               <List className="p-0 text-black">
                 <ListItem
                   onClick={() => handleTabClick("Select Plan")}
-                  className={`text-base py-1 ${
+                  className={`text-base px-1 py-1 ${
                     selectedTab === "Select Plan" ? "bg-gray-200" : ""
                   }`}
                 >
@@ -145,7 +145,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
                 </ListItem>
                 <ListItem
                   onClick={() => handleTabClick("Compute Plan")}
-                  className={`text-base py-1 ${
+                  className={`text-base px-1 py-1 ${
                     selectedTab === "Compute Plan" ? "bg-gray-200" : ""
                   }`}
                 >
@@ -153,7 +153,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
                 </ListItem>
                 <ListItem
                   onClick={() => handleTabClick("Upload Plan")}
-                  className={`text-base py-1 ${
+                  className={`text-base px-1 py-1 ${
                     selectedTab === "Upload Plan" ? "bg-gray-200" : ""
                   }`}
                 >
@@ -166,7 +166,7 @@ function MultiLevelSidebar({ handleSelectedMenuItem }) {
 
         {/* MMD Analysis */}
         <ListItem
-          className={`px-0 py-0.5 ${
+          className={`px-1 py-1 ${
             selectedTab === "MMD Analysis" ? "bg-gray-200" : ""
           }`}
           onClick={() => handleTabClick("MMD Analysis")}

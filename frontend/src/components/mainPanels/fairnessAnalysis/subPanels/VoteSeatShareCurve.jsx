@@ -20,6 +20,21 @@ const VoteSeatShareCurve = () => {
     { district: 3, demVotes: 70, repVotes: 30 },
     { district: 4, demVotes: 30, repVotes: 70 },
     { district: 5, demVotes: 35, repVotes: 65 },
+    { district: 6, demVotes: 65, repVotes: 35 },
+    { district: 7, demVotes: 50, repVotes: 50 },
+    { district: 8, demVotes: 55, repVotes: 45 },
+    { district: 9, demVotes: 40, repVotes: 60 },
+    { district: 10, demVotes: 45, repVotes: 55 },
+    { district: 11, demVotes: 70, repVotes: 30 },
+    { district: 12, demVotes: 30, repVotes: 70 },
+    { district: 13, demVotes: 35, repVotes: 65 },
+    { district: 14, demVotes: 60, repVotes: 40 },
+    { district: 15, demVotes: 55, repVotes: 45 },
+    { district: 16, demVotes: 40, repVotes: 60 },
+    { district: 17, demVotes: 65, repVotes: 35 },
+    { district: 18, demVotes: 50, repVotes: 50 },
+    { district: 19, demVotes: 55, repVotes: 45 },
+    { district: 20, demVotes: 45, repVotes: 55 },
   ];
 
   const SWING_CONST = 0.01; // Incremental swing factor

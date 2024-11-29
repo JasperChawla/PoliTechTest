@@ -10,6 +10,7 @@ import MMDAnalysis from './mainPanels/MMDAnalysis/MMDAnalysis';
 import EcoInference from './mainPanels/fairnessAnalysis/subPanels/EcoInference';
 import BoxWhiskerPanel from './mainPanels/fairnessAnalysis/subPanels/BoxWhiskerPanel';
 import OpportunityDistricts from './mainPanels/racialAnalysis/subPanels/OpportunityDistricts';
+import VoteSeatShareCurve from './mainPanels/fairnessAnalysis/subPanels/VoteSeatShareCurve';
 
 function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
   const [activeTab, setActiveTab] = useState('');
@@ -65,7 +66,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
       case 'Summary':
         return <div>Summary Content</div>;
       case 'Vote Seat Share Curve':
-        return <div>Vote Seat Share Curve Content</div>;
+        return <VoteSeatShareCurve />;
       case 'Ecological Inference':
         return <EcoInference onMapData2 = {onMapData} onDemoData2 = {onDemoData} onCandiData2={onCandiData} />;
       case 'Box Whisker Plot':

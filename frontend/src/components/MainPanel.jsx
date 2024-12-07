@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 
 import StateDetails from './mainPanels/stateDetails/StateDetails';
 import FairnessAnalysis from './mainPanels/fairnessAnalysis/FairnessAnalysis';
-import RacialAnalysis from './mainPanels/racialAnalysis/RacialAnalysis';
+import RacialAnalysis from './mainPanels/RacialAnalysis/RacialAnalysis';
 import SelectPlan from './mainPanels/selectPlan/SelectPlan';
 import ComputePlan from './mainPanels/computePlan/ComputePlan';
 import UploadPlan from './mainPanels/uploadPlan/UploadPlan';
 import MMDAnalysis from './mainPanels/MMDAnalysis/MMDAnalysis';
 import EcoInference from './mainPanels/fairnessAnalysis/subPanels/EcoInference';
-import BoxWhiskerPanel from './mainPanels/fairnessAnalysis/subPanels/BoxWhiskerPanel';
+import BoxWhiskerPanel from './mainPanels/racialAnalysis/subPanels/BoxWhiskerPanel';
 import OpportunityDistricts from './mainPanels/racialAnalysis/subPanels/OpportunityDistricts';
 import VoteSeatShareCurve from './mainPanels/fairnessAnalysis/subPanels/VoteSeatShareCurve';
 

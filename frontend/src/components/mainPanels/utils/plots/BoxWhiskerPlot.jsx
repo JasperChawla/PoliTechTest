@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import * as d3 from "d3";
 
-const BoxWhiskerPlot = ({ data, metric }) => {
+const BoxWhiskerPlot = ({ data, minority }) => {
   const svgRef = useRef();
 
   useEffect(() => {
@@ -82,7 +82,7 @@ const BoxWhiskerPlot = ({ data, metric }) => {
       .attr("y", margin.left / 2 - 20)
       .attr("text-anchor", "middle")
       .attr("font-size", "14px")
-      .text(metric);
+      .text("% of "+ minority +" minority group");
 
     const drawBox = (d, i) => {
       const q1 = d3.quantile(d.values, 0.25);

@@ -52,6 +52,7 @@ function App() {
             onDemoData={handleSetDemographic}
             onCandiData={handleSetCandidate}
             onMapData={handleSetMapData}
+            selectedState={selectedState}
           />
           {demographic && candidate && mapData ? (
             <ChoroplethMap

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import StateDetails from './mainPanels/stateDetails/StateDetails';
 import FairnessAnalysis from './mainPanels/fairnessAnalysis/FairnessAnalysis';
@@ -11,9 +11,55 @@ import EcoInference from './mainPanels/fairnessAnalysis/subPanels/EcoInference';
 import BoxWhiskerPanel from './mainPanels/racialAnalysis/subPanels/BoxWhiskerPanel';
 import OpportunityDistricts from './mainPanels/racialAnalysis/subPanels/OpportunityDistricts';
 import VoteSeatShareCurve from './mainPanels/fairnessAnalysis/subPanels/VoteSeatShareCurve';
+import API from '../utils/api';
+import { BACKEND_LOGIN_PASSWORD, BACKEND_LOGIN_USERNAME } from '../utils/constants';
 
-function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
+function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selectedState }) {
   const [activeTab, setActiveTab] = useState('');
+
+  const [jwt, setJwt] = useState(localStorage.getItem('jwt') || '');
+  const [stateData, setStateData] = useState(null);
+
+  const handleSignIn = async () => {
+    try {
+      const response = await API.post('/signin', {
+        usernameOrEmail: BACKEND_LOGIN_USERNAME,
+        password: BACKEND_LOGIN_PASSWORD
+      });
+
+      const token = response.data.jwt;
+      setJwt(token);
+      localStorage.setItem('jwt', token);
+      console.log('Signed in successfully.');
+    } catch (error) {
+      console.error('Sign-in failed:', error.response?.data || error.message);
+    }
+  };
+
+  const fetchSelectedState = async () => {
+    if (!jwt || !selectedState) return;
+
+    try {
+      const response = await API.post(`/selectedState/${selectedState}`, {
+        useGeometry: false
+      });
+      setStateData(response.data);
+      console.log('State Data:', response.data);
+    } catch (error) {
+      console.error('Failed to fetch state:', error.response?.data || error.message);
+    }
+  };
+
+  useEffect(() => {
+    handleSignIn();
+  }, []);
+
+  // TODO: fix infinite render loop here
+  useEffect(() => {
+    if (jwt) {
+      fetchSelectedState();
+    }
+  }), [jwt, selectedState];
 
   // Define sub-tabs for each main menu item
   const subTabs = {
@@ -64,7 +110,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData }) {
   const renderSubTabContent = () => {
     switch (activeTab) {
       case 'Summary':
-        return <div>Summary Content</div>;
+        return <div>{stateData ? JSON.stringify(stateData.stateData) : 'Summary Data'}</div>;
       case 'Vote Seat Share Curve':
         return <VoteSeatShareCurve />;
       case 'Ecological Inference':

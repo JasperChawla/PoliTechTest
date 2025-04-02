@@ -36,19 +36,19 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     }
   };
 
-  const fetchSelectedState = async () => {
-    if (!jwt || !selectedState) return;
+  // const fetchSelectedState = async () => {
+  //   if (!jwt || !selectedState) return;
 
-    try {
-      const response = await API.post(`/selectedState/${selectedState}`, {
-        useGeometry: false
-      });
-      setStateData(response.data);
-      console.log('State Data:', response.data);
-    } catch (error) {
-      console.error('Failed to fetch state:', error.response?.data || error.message);
-    }
-  };
+  //   try {
+  //     const response = await API.post(`/selectedState/${selectedState}`, {
+  //       useGeometry: false
+  //     });
+  //     setStateData(response.data);
+  //     console.log('State Data:', response.data);
+  //   } catch (error) {
+  //     console.error('Failed to fetch state:', error.response?.data || error.message);
+  //   }
+  // };
 
   useEffect(() => {
     handleSignIn();
@@ -56,10 +56,26 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
 
   // TODO: fix infinite render loop here
   useEffect(() => {
-    if (jwt) {
-      fetchSelectedState();
-    }
-  }), [jwt, selectedState];
+    const fetchStateIfNeeded = async () => {
+      if (!jwt || !selectedState) return;
+  
+      try {
+        const response = await API.post(`/selectedState/${selectedState}`, {
+          useGeometry: false
+        });
+  
+        if (JSON.stringify(response.data) !== JSON.stringify(stateData)) {
+          setStateData(response.data);
+          console.log('State Data:', response.data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch state:', error.response?.data || error.message);
+      }
+    };
+  
+    fetchStateIfNeeded();
+  }, [jwt, selectedState]);
+  
 
   // Define sub-tabs for each main menu item
   const subTabs = {
@@ -101,10 +117,10 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   };
 
   useEffect(() => {
-    if (activeTab!== "Ecological Inference")
+    if (activeTab!== "Ecological Inference"){
     onMapData('');
     onCandiData('');
-    onDemoData('');
+    onDemoData('');}
   }, [activeTab]);
 
   const renderSubTabContent = () => {

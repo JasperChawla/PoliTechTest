@@ -3,7 +3,14 @@ import React, { useContext } from 'react';
 import { StateDataContext } from '../../context/StateDataContext';
 
 function StateSummary() {
-  return (<div>State Summary</div>);
+    const { stateData } = useContext(StateDataContext);
+
+    return (
+      <div>
+        <h1>State Data:</h1>
+        <pre>{stateData ? JSON.stringify(stateData.stateData?.demographicData, null, 2) : 'Loading State Data...'}</pre>
+      </div>
+    );
 }
 
 export default StateSummary;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 
 import StateDetails from './mainPanels/stateDetails/StateDetails';
 import FairnessAnalysis from './mainPanels/fairnessAnalysis/FairnessAnalysis';
@@ -13,12 +13,13 @@ import OpportunityDistricts from './mainPanels/racialAnalysis/subPanels/Opportun
 import VoteSeatShareCurve from './mainPanels/fairnessAnalysis/subPanels/VoteSeatShareCurve';
 import API from '../utils/api';
 import { BACKEND_LOGIN_PASSWORD, BACKEND_LOGIN_USERNAME } from '../utils/constants';
+import { StateDataContext } from '../context/StateDataContext';
+import StateSummary from './mainPanels/StateSummary';
 
 function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selectedState }) {
   const [activeTab, setActiveTab] = useState('');
-
   const [jwt, setJwt] = useState(localStorage.getItem('jwt') || '');
-  const [stateData, setStateData] = useState(null);
+  const { stateData, setStateData } = useContext(StateDataContext);
 
   const handleSignIn = async () => {
     try {
@@ -36,50 +37,35 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     }
   };
 
-  // const fetchSelectedState = async () => {
-  //   if (!jwt || !selectedState) return;
-
-  //   try {
-  //     const response = await API.post(`/selectedState/${selectedState}`, {
-  //       useGeometry: false
-  //     });
-  //     setStateData(response.data);
-  //     console.log('State Data:', response.data);
-  //   } catch (error) {
-  //     console.error('Failed to fetch state:', error.response?.data || error.message);
-  //   }
-  // };
-
   useEffect(() => {
     handleSignIn();
   }, []);
 
-  // TODO: fix infinite render loop here
   useEffect(() => {
     const fetchStateIfNeeded = async () => {
       if (!jwt || !selectedState) return;
-  
+
       try {
+        setStateData(null); // Reset state data before fetching new data
         const response = await API.post(`/selectedState/${selectedState}`, {
           useGeometry: false
         });
-  
+
         if (JSON.stringify(response.data) !== JSON.stringify(stateData)) {
-          setStateData(response.data);
+          setStateData(response.data); // Update context
           console.log('State Data:', response.data);
         }
       } catch (error) {
         console.error('Failed to fetch state:', error.response?.data || error.message);
       }
     };
-  
+
     fetchStateIfNeeded();
-  }, [jwt, selectedState]);
-  
+  }, [jwt, selectedState, setStateData]);
 
   // Define sub-tabs for each main menu item
   const subTabs = {
-    'State Details' : ['Summary', 'Voting Data', 'Demographic Data', 'Minority Population', 'Income Level Data'],
+    'State Details': ['Summary', 'Voting Data', 'Demographic Data', 'Minority Population', 'Income Level Data'],
     'Fairness Analysis': ['Summary', 'Vote Seat Share Curve', 'Ecological Inference', 'Box Whisker Plot'],
     'Racial Analysis': ['Summary', 'Vote Seat Share Curve', 'Precinct Analysis', 'Opportunity Districts', 'Box Whisker Plot'],
     'Select Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
@@ -97,8 +83,8 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
 
   const renderContent = () => {
     switch (selectedMenuItem) {
-      case 'State Details' :
-        return <StateDetails/>;
+      case 'State Details':
+        return <StateDetails />;
       case 'Fairness Analysis':
         return <FairnessAnalysis />;
       case 'Racial Analysis':
@@ -117,26 +103,27 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   };
 
   useEffect(() => {
-    if (activeTab!== "Ecological Inference"){
-    onMapData('');
-    onCandiData('');
-    onDemoData('');}
+    if (activeTab !== 'Ecological Inference') {
+      onMapData('');
+      onCandiData('');
+      onDemoData('');
+    }
   }, [activeTab]);
 
   const renderSubTabContent = () => {
     switch (activeTab) {
       case 'Summary':
-        return <div>{stateData ? JSON.stringify(stateData.stateData) : 'Summary Data'}</div>;
+        return <StateSummary />;
       case 'Vote Seat Share Curve':
         return <VoteSeatShareCurve />;
       case 'Ecological Inference':
-        return <EcoInference onMapData2 = {onMapData} onDemoData2 = {onDemoData} onCandiData2={onCandiData} />;
+        return <EcoInference onMapData2={onMapData} onDemoData2={onDemoData} onCandiData2={onCandiData} />;
       case 'Box Whisker Plot':
-        return <BoxWhiskerPanel/>;
+        return <BoxWhiskerPanel />;
       case 'Precinct Analysis':
         return <div>Precinct Analysis Content</div>;
       case 'Opportunity Districts':
-        return <OpportunityDistricts/>;
+        return <OpportunityDistricts />;
       case 'Voting Data':
         return <div>Voting Data Content</div>;
       case 'Demographic Data':
@@ -173,26 +160,26 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       <div className="absolute inset-0 border border-gray-300 flex flex-col p-4 space-y-2">
         {/* Render scrollable sub-tabs with custom scrollbar */}
         {(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') && (
-        <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden">
-          {(subTabs[selectedMenuItem] || []).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-lg shadow-sm whitespace-nowrap
+          <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden">
+            {(subTabs[selectedMenuItem] || []).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-2 rounded-lg shadow-sm whitespace-nowrap
                           transition duration-200 font-semibold 
                           ${
                             activeTab === tab
                               ? 'bg-blue-500 text-white font-bold'
                               : 'bg-gray-100 text-black-600 hover:bg-gray-200'
                           }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         )}
         {/* Render content based on selected main menu item */}
-        <div className={`${(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan')  ? 'mt-4' : ''}`}>
+        <div className={`${(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') ? 'mt-4' : ''}`}>
           {renderContent()}
           <div className="mt-4">
             {/* Render sub-tab specific content */}

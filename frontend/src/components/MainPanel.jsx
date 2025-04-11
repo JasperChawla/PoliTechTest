@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 
 import StateDetails from './mainPanels/stateDetails/StateDetails';
 import FairnessAnalysis from './mainPanels/fairnessAnalysis/FairnessAnalysis';
-import RacialAnalysis from './mainPanels/RacialAnalysis/RacialAnalysis';
+import RacialAnalysis from './mainPanels/racialAnalysis/RacialAnalysis';
 import SelectPlan from './mainPanels/selectPlan/SelectPlan';
 import ComputePlan from './mainPanels/computePlan/ComputePlan';
 import UploadPlan from './mainPanels/uploadPlan/UploadPlan';

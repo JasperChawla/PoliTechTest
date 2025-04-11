@@ -4,6 +4,7 @@ import LeftNav from './components/LeftNav';
 import MainPanel from './components/MainPanel';
 import MapPanel from './components/MapPanel';
 import ChoroplethMap from './components/mainPanels/utils/plots/ChoroplethMap';
+import { StateDataProvider } from './context/StateDataContext';
 
 function App() {
   const [selectedMenuItem, setSelectedMenuItem] = useState('');
@@ -53,29 +54,34 @@ function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col">
-      <TopNav selectedState={selectedState} onStateSelect={handleStateSelect} mapView={mapView} setMapView={handleMapView} setHeatMapType={handleSetHeatMapType}/>
-      <div className="flex flex-1">
-        <LeftNav handleSelectedMenuItem={handleSelectedMenuItem} />
+
+    <StateDataProvider>
+      <div className="h-screen w-screen flex flex-col">
+        <TopNav selectedState={selectedState} onStateSelect={handleStateSelect} mapView={mapView} setMapView={handleMapView} setHeatMapType={handleSetHeatMapType}/>
         <div className="flex flex-1">
-          <MainPanel
-            selectedMenuItem={selectedMenuItem}
-            onDemoData={handleSetDemographic}
-            onCandiData={handleSetCandidate}
-            onMapData={handleSetMapData}
-          />
-          {demographic && candidate && mapData ? (
-            <ChoroplethMap
-              data={mapData}
-              demographic={demographic}
-              candidate={candidate}
+          <LeftNav handleSelectedMenuItem={handleSelectedMenuItem} />
+          <div className="flex flex-1">
+            <MainPanel
+              selectedMenuItem={selectedMenuItem}
+              onDemoData={handleSetDemographic}
+              onCandiData={handleSetCandidate}
+              onMapData={handleSetMapData}
+              selectedState={selectedState}
             />
-          ) : (
-            <MapPanel selectedState={selectedState} onStateSelect={handleStateSelect} mapView={mapView} heatMapType={heatMapType}/>
-          )}
+            {demographic && candidate && mapData ? (
+              <ChoroplethMap
+                data={mapData}
+                demographic={demographic}
+                candidate={candidate}
+              />
+            ) : (
+              <MapPanel selectedState={selectedState} onStateSelect={handleStateSelect} mapView={mapView} heatMapType={heatMapType}/>
+            )}
+          </div>
+
         </div>
       </div>
-    </div>
+    </StateDataProvider>
   );
 }
 

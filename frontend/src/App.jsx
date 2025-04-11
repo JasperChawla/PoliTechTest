@@ -7,10 +7,12 @@ import ChoroplethMap from './components/mainPanels/utils/plots/ChoroplethMap';
 
 function App() {
   const [selectedMenuItem, setSelectedMenuItem] = useState('');
-  const [selectedState, setSelectedState] = useState('');
+  const [selectedState, setSelectedState] = useState('Minnesota');
   const [demographic, setDemographicData] = useState('');
   const [candidate, setCandidateData] = useState('');
   const [mapData, setMapData] = useState(null);
+  const [mapView, setMapView] = useState('District');
+  const [heatMapType, setHeatMapType] = useState('None');
 
   const handleStateSelect = useCallback((state) => {
     setSelectedState(state);
@@ -41,9 +43,18 @@ function App() {
     console.log("Map:", data)
   }, []);
 
+  const handleMapView = useCallback((view) => {
+    setMapView(view);
+  }, []);
+
+  const handleSetHeatMapType = useCallback((type) => {
+    setHeatMapType(type);
+    console.log("HeatMap Type:", type)
+  }, []);
+
   return (
     <div className="h-screen w-screen flex flex-col">
-      <TopNav onStateSelect={handleStateSelect} />
+      <TopNav selectedState={selectedState} onStateSelect={handleStateSelect} mapView={mapView} setMapView={handleMapView} setHeatMapType={handleSetHeatMapType}/>
       <div className="flex flex-1">
         <LeftNav handleSelectedMenuItem={handleSelectedMenuItem} />
         <div className="flex flex-1">
@@ -60,7 +71,7 @@ function App() {
               candidate={candidate}
             />
           ) : (
-            <MapPanel selectedState={selectedState} />
+            <MapPanel selectedState={selectedState} onStateSelect={handleStateSelect} mapView={mapView} heatMapType={heatMapType}/>
           )}
         </div>
       </div>

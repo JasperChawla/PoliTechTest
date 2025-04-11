@@ -11,10 +11,15 @@ import EcoInference from './mainPanels/fairnessAnalysis/subPanels/EcoInference';
 import BoxWhiskerPanel from './mainPanels/racialAnalysis/subPanels/BoxWhiskerPanel';
 import OpportunityDistricts from './mainPanels/racialAnalysis/subPanels/OpportunityDistricts';
 import VoteSeatShareCurve from './mainPanels/fairnessAnalysis/subPanels/VoteSeatShareCurve';
+
+import ScatterPlotPanel from './mainPanels/racialAnalysis/subPanels/ScatterPlotPanel';
+import ScatterPlot from './mainPanels/utils/plots/ScatterPlot';
+
 import API from '../utils/api';
 import { BACKEND_LOGIN_PASSWORD, BACKEND_LOGIN_USERNAME } from '../utils/constants';
 import { StateDataContext } from '../context/StateDataContext';
 import StateSummary from './mainPanels/StateSummary';
+
 
 function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selectedState }) {
   const [activeTab, setActiveTab] = useState('');
@@ -121,7 +126,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       case 'Box Whisker Plot':
         return <BoxWhiskerPanel />;
       case 'Precinct Analysis':
-        return <div>Precinct Analysis Content</div>;
+        return <ScatterPlotPanel/>;
       case 'Opportunity Districts':
         return <OpportunityDistricts />;
       case 'Voting Data':

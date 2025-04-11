@@ -58,18 +58,33 @@ const states = [
   "Wyoming",
 ];
 
-function TopNav({ onStateSelect }) {
-  const [selectedState, setSelectedState] = useState("Minnesota"); // Default to no state selected
 
-  const handleStateChange = (state) => {
-    setSelectedState(state);
+function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapType}) {
+  const [activeView, setActiveView] = useState("District");
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [selectedOption, setSelectedOption] = useState(null);
+
+  const handleStateChange = (event) => {
+    const newState = event.target.value;
     if (onStateSelect) {
-      onStateSelect(state); // Pass selected state to parent component (MapPanel)
+      onStateSelect(newState);
+      setActiveView("District");
+      setMapView("District");
     }
   };
 
+  const handleMapViewChange = (view) => {
+    setActiveView(view);
+    setMapView(view);
+  };
+
+  const handleHeatMapTypeChange = (type) => {
+    setSelectedOption(type);
+    setHeatMapType(type);
+  }
+
   return (
-    <div className="w-full bg-gray-100 p-2 flex justify-between items-center shadow">
+    <div className="w-full bg-gray-100 p-2 flex justify-between items-center shadow relative z-50">
       <h1 className="text-2xl font-bold">
         <span className="text-blue-700">Poli</span>
         <span className="text-red-600">tech</span>
@@ -78,31 +93,70 @@ function TopNav({ onStateSelect }) {
         State: {selectedState}
       </span>
       <div className="flex items-center gap-6">
-        {/* Classic Dropdown Menu for State Selection */}
         <select
           className="text-gray-700 text-sm text-center border border-gray-300 rounded p-2 w-40 h-9"
           value={selectedState}
-          onChange={(e) => handleStateChange(e.target.value)} // Handle state change
+          onChange={handleStateChange}
         >
-          <option value="">Select a State</option> {/* Placeholder option */}
+          <option value="">Select a State</option>
           {states.map((state, index) => (
             <option key={index} value={state}>
               {state}
             </option>
           ))}
         </select>
+        <div className="flex space-x-2">
+          <button
+            className={`px-4 py-2 rounded-lg font-semibold transition duration-200 ${activeView === "District" ? "bg-blue-500 text-white" : "bg-gray-200 text-black hover:bg-gray-300"}`}
+            onClick={() => handleMapViewChange("District")}
+          >
+            District View
+          </button>
+          <button
+            className={`px-4 py-2 rounded-lg font-semibold transition duration-200 ${activeView === "Precinct" ? "bg-blue-500 text-white" : "bg-gray-200 text-black hover:bg-gray-300"}`}
+            onClick={() => handleMapViewChange("Precinct")}
+          >
+            Precinct View
+          </button>
+        </div>
+        <div className="relative z-[999]">
+          <button
+            className="text-gray-700"
+            onClick={() => setShowSettingsMenu((prev) => !prev)}
+          >
+            <AdjustmentsHorizontalIcon className="h-6 w-6" />
+          </button>
+          {showSettingsMenu && (
+            <div className="absolute top-10 right-0 w-40 bg-white shadow-lg rounded-lg border z-50 py-2">
+              {['None', 'Vote', 'Income', 'Race'].map((option) => (
+                <button
+                  key={option}
+                  onClick={() => {
+                    handleHeatMapTypeChange(option);
+                  }}
+                  className="w-full px-4 py-2 flex items-center gap-2 hover:bg-gray-100"
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                      selectedOption === option ? 'border-blue-600' : 'border-gray-400'
+                    }`}
+                  >
+                    {selectedOption === option && (
+                      <span className="h-2 w-2 rounded-full bg-blue-600"></span>
+                    )}
+                  </span>
+                  <span className="text-sm text-gray-700">{option}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="flex items-center gap-4">
-          {/* Heroicons */}
           <button className="text-gray-700">
-            <AdjustmentsHorizontalIcon className="h-6 w-6" />{" "}
-            {/* Settings Icon */}
+            <ArrowPathIcon className="h-6 w-6" />
           </button>
           <button className="text-gray-700">
-            <ArrowPathIcon className="h-6 w-6" /> {/* Rotate Icon */}
-          </button>
-          <button className="text-gray-700">
-            <ArrowRightStartOnRectangleIcon className="h-6 w-6" />{" "}
-            {/* Refresh Icon */}
+            <ArrowRightStartOnRectangleIcon className="h-6 w-6" />
           </button>
         </div>
       </div>

@@ -90,7 +90,7 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
         <span className="text-red-600">tech</span>
       </h1>
       <span className="text-2xl font-bold text-black ml-6 flex justify-center">
-        State: {selectedState}
+        {selectedState} (2016)
       </span>
       <div className="flex items-center gap-6">
         <select

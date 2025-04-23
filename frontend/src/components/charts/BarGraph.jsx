@@ -17,16 +17,20 @@ const BarGraph = ({
     const svg = d3.select(svgRef.current);
     svg.selectAll("*").remove(); // Clear previous content
 
-    const margin = { top: 50, right: 30, bottom: 50, left: 50 }; // Increased bottom margin for rotated labels
+    const margin = { top: 50, right: 30, bottom: 70, left: 55 };
+    // Increased bottom margin for rotated labels
     const innerWidth = width - margin.left - margin.right;
     const innerHeight = height - margin.top - margin.bottom;
 
     // Dynamically calculate the maximum yValue and adjust the yScale
     const maxYValue = d3.max(bars, (d) => d.yValue) || 0;
+    const yDomainMax = maxYValue * 1.1; // Add 10% headroom
     const yScale = d3
       .scaleLinear()
-      .domain([0, maxYValue])
+      .domain([0, yDomainMax])
+      .nice()
       .range([innerHeight, 0]);
+
 
     // Create scales
     const xScale = d3
@@ -72,8 +76,7 @@ const BarGraph = ({
       .attr("width", xScale.bandwidth())
       .attr("height", (d) => innerHeight - yScale(d.yValue))
       .attr("fill", (d) => d.color);
-
-    // Add values above bars if showValues is true
+    
     if (showValues) {
       chartGroup
         .selectAll(".value")
@@ -82,15 +85,19 @@ const BarGraph = ({
         .append("text")
         .attr("class", "value")
         .attr("x", (d) => xScale(d.label) + xScale.bandwidth() / 2)
-        .attr("y", (d) => yScale(d.yValue) - 5) // Position above the bar
+        .attr("y", (d) => yScale(d.yValue) - 5)
         .attr("text-anchor", "middle")
         .style("font-size", "12px")
-        .text((d) => {
-          if (d.yValue >= 1000000) return `${(d.yValue / 1000000).toFixed(1)}M`; // Format millions
-          if (d.yValue >= 1000) return `${(d.yValue / 1000).toFixed(1)}k`; // Format thousands
-          return d.yValue; // Return the number as is for smaller values
-        });
-    }
+        .text((d) =>
+          d.displayValue
+            ? d.displayValue // ✅ use custom percentage label like "26%"
+            : d.yValue >= 1000000
+            ? `${(d.yValue / 1000000).toFixed(3)}M`
+            : d.yValue >= 1000
+            ? `${(d.yValue / 1000).toFixed(2)}k`
+            : d.yValue.toFixed(2)
+        );
+    } 
 
     // Add x-axis
     const xAxisGroup = chartGroup

@@ -72,7 +72,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   const subTabs = {
     'State Details': ['Summary', 'Voting Data', 'Demographic Data', 'Minority Population', 'Income Level Data'],
     'Fairness Analysis': ['Summary', 'Vote Seat Share Curve', 'Ecological Inference', 'Box Whisker Plot'],
-    'Racial Analysis': ['Summary', 'Vote Seat Share Curve', 'Precinct Analysis', 'Opportunity Districts', 'Box Whisker Plot'],
+    'Racial Analysis': ['Summary', 'Precinct Analysis', 'Opportunity Districts', 'Box Whisker Plot'],
     'Select Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
     'Compute Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
     'Upload Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
@@ -120,7 +120,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       case 'Summary':
         return <StateSummary />;
       case 'Vote Seat Share Curve':
-        return <VoteSeatShareCurve />;
+        return <VoteSeatShareCurve data={stateData}/>;
       case 'Ecological Inference':
         return <EcoInference onMapData2={onMapData} onDemoData2={onDemoData} onCandiData2={onCandiData} />;
       case 'Box Whisker Plot':

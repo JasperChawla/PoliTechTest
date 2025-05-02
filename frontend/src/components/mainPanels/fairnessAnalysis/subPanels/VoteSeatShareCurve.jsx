@@ -13,7 +13,7 @@ import {
 // Register Chart.js modules
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
 
-const VoteSeatShareCurve = () => {
+const VoteSeatShareCurve = (props) => {
   const districtData = [
     { district: 1, demVotes: 60, repVotes: 40 },
     { district: 2, demVotes: 55, repVotes: 45 },
@@ -36,7 +36,7 @@ const VoteSeatShareCurve = () => {
     { district: 19, demVotes: 55, repVotes: 45 },
     { district: 20, demVotes: 45, repVotes: 55 },
   ];
-
+  console.log(props.data)
   const SWING_CONST = 0.01; // Incremental swing factor
   const NUM_SIMULATIONS = 1000; // Number of simulations
   const totalDistricts = districtData.length;

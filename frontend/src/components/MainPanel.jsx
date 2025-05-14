@@ -42,9 +42,9 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     }
   };
 
-  useEffect(() => {
-    handleSignIn();
-  }, []);
+  // useEffect(() => {
+  //   handleSignIn();
+  // }, []);
 
   useEffect(() => {
     const fetchStateIfNeeded = async () => {

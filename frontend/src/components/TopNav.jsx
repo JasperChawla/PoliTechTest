@@ -59,7 +59,7 @@ const states = [
 ];
 
 
-function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapType}) {
+function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapType, onSignOut}) {
   const [activeView, setActiveView] = useState("District");
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -155,13 +155,17 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
           <button className="text-gray-700">
             <ArrowPathIcon className="h-6 w-6" />
           </button>
-          <button className="text-gray-700">
-            <ArrowRightStartOnRectangleIcon className="h-6 w-6" />
+          <button
+          onClick={onSignOut}
+          className="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded"
+        >
+          Sign Out
           </button>
         </div>
       </div>
     </div>
-  );
+
+);
 }
 
 export default TopNav;

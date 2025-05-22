@@ -25,6 +25,8 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   const [activeTab, setActiveTab] = useState('');
   const [jwt, setJwt] = useState(localStorage.getItem('jwt') || '');
   const { stateData, setStateData } = useContext(StateDataContext);
+  const [fetchError, setFetchError] = useState(null);
+
 
   const handleSignIn = async () => {
     try {
@@ -47,26 +49,33 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   // }, []);
 
   useEffect(() => {
-    const fetchStateIfNeeded = async () => {
-      if (!jwt || !selectedState) return;
+  const fetchStateIfNeeded = async () => {
+    if (!jwt || !selectedState) return;
 
-      try {
-        setStateData(null); // Reset state data before fetching new data
-        const response = await API.post(`/selectedState/${selectedState}`, {
-          useGeometry: false
-        });
+    try {
+      setFetchError(null); // Clear previous error
+      setStateData(null);  // Reset before fetching
 
-        if (JSON.stringify(response.data) !== JSON.stringify(stateData)) {
-          setStateData(response.data); // Update context
-          console.log('State Data:', response.data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch state:', error.response?.data || error.message);
+      const response = await API.post(`/selectedState/${selectedState}`, {
+        useGeometry: false,
+      });
+
+      if (JSON.stringify(response.data) !== JSON.stringify(stateData)) {
+        setStateData(response.data);
+        console.log('State Data:', response.data);
       }
-    };
+    } catch (error) {
+      const errMsg = error.response?.status === 500
+        ? ` Internal server error while loading ${selectedState}. Try again later or pick a different state.`
+        : ` Failed to load data for ${selectedState}: ${error.response?.data?.message || error.message}`;
+      console.error('Failed to fetch state:', error.response?.data || error.message);
+      setFetchError(errMsg);
+    }
+  };
 
-    fetchStateIfNeeded();
-  }, [jwt, selectedState, setStateData]);
+  fetchStateIfNeeded();
+}, [jwt, selectedState, setStateData]);
+
 
   // Define sub-tabs for each main menu item
   const subTabs = {
@@ -183,6 +192,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
             ))}
           </div>
         )}
+
         {/* Render content based on selected main menu item */}
         <div className={`${(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') ? 'mt-4' : ''}`}>
           {renderContent()}
@@ -191,6 +201,13 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
             {renderSubTabContent()}
           </div>
         </div>
+        {/* Error message for failed state fetch */}
+        {fetchError && (
+        <div className="mt-4 text-red-600 font-semibold bg-red-100 border border-red-300 p-3 rounded-lg">
+          {fetchError}
+        </div>
+      )}
+
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { StateDataProvider } from './context/StateDataContext';
 import LandingPage from './components/LandingPage';
 
 function App() {
-  const SESSION_DURATION = 5 * 60 * 1000;
+  const SESSION_DURATION = 30 * 60 * 1000;
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [jwt, setJwt] = useState();
   const [selectedMenuItem, setSelectedMenuItem] = useState('');

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet';
+import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import statesGeoData from '../assets/map.json';
@@ -111,24 +112,71 @@ const stateAbbreviations = {
 };
 
 function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
-  
-  // Initialize state variables
-  const [center, setCenter] = useState(
-    selectedState && stateCoordinates[selectedState] 
+  // Get the initial center and zoom based on the selected state
+  const getInitialCenter = () => {
+    return selectedState && stateCoordinates[selectedState] 
       ? stateCoordinates[selectedState] 
-      : stateCoordinates["Minnesota"]
-  );
+      : [39.5, -98.35];  // US center when no state is selected
+  };
+  
+  const getInitialZoom = () => {
+    return selectedState ? 5.5 : 3.5; // Slightly reduced zoom for better fit
+  };
+  
+  const [center, setCenter] = useState(getInitialCenter());
+  const [zoom, setZoom] = useState(getInitialZoom());
   const [districts, setDistricts] = useState(null);
   const [precincts, setPrecincts] = useState(null);
-  // const [mapKey, setMapKey] = useState(Date.now());
-  const zoom = 6;
+  const [hoveredState, setHoveredState] = useState(null);
+  const [mapKey, setMapKey] = useState(selectedState || 'us'); // Unique key for the MapContainer
+  
+  // Check if we're in "select state" mode (no state selected)
+  const isSelectingState = !selectedState;
+
+  // Add CSS for state labels when in selection mode
+  useEffect(() => {
+    if (isSelectingState) {
+      const style = document.createElement('style');
+      style.textContent = `
+        .state-label {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          font-weight: bold;
+          font-size: 9px; /* Reduced font size for better fit */
+          color: #333;
+          text-shadow: 1px 1px 1px white, -1px -1px 1px white, 1px -1px 1px white, -1px 1px 1px white;
+          text-align: center;
+          width: auto !important;
+        }
+        
+        .leaflet-tooltip-top.state-label, 
+        .leaflet-tooltip-bottom.state-label,
+        .leaflet-tooltip-left.state-label,
+        .leaflet-tooltip-right.state-label {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      return () => {
+        document.head.removeChild(style);
+      };
+    }
+  }, [isSelectingState]);
 
   useEffect(() => {
     if (selectedState) {
+      // If a state is selected, zoom to it and load its boundaries
       setDistricts(null);
       setPrecincts(null);
       setCenter(stateCoordinates[selectedState] || stateCoordinates["Minnesota"]);
-      // setMapKey(Date.now()); // Force map re-render
+      setZoom(5.5); // Slightly reduced zoom for better fit
+      
+      // Update the map key to force remounting when state changes
+      setMapKey(selectedState);
       
       const stateAbbr = stateAbbreviations[selectedState];
       if (!stateAbbr) {
@@ -156,16 +204,35 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
       
       fetchBoundaries();
       console.log("State Changed to:", selectedState);
+    } else {
+      // If no state is selected, show the US map
+      setCenter([39.5, -98.35]);
+      setZoom(3.5); // Slightly reduced zoom for better fit
+      setMapKey('us');
     }
   }, [selectedState, mapView]);
 
-  const shouldShowDistricts = mapView === 'District' && districts && districts.features;
-  const shouldShowPrecincts = mapView === 'Precinct' && precincts && precincts.features;
+  const shouldShowDistricts = !isSelectingState && mapView === 'District' && districts && districts.features;
+  const shouldShowPrecincts = !isSelectingState && mapView === 'Precinct' && precincts && precincts.features;
   
   const showingBoundaries = shouldShowDistricts || shouldShowPrecincts;
 
   const geoJSONStyle = (feature) => {
-    if (showingBoundaries) {
+    const stateName = feature.properties.name;
+    const isSelected = stateName === selectedState;
+    const isHovered = stateName === hoveredState;
+    
+    if (isSelectingState) {
+      // Styles for state selection mode
+      return {
+        color: "#000000",
+        weight: isHovered ? 2 : 1,
+        opacity: 1,
+        fillColor: isHovered ? "#3B82F6" : "#E5E7EB",
+        fillOpacity: isHovered ? 0.6 : 0.3,
+        transition: 'all 0.2s ease-in-out'
+      };
+    } else if (showingBoundaries) {
       // Minimal styling when boundaries are shown
       return {
         color: "#000000",
@@ -175,12 +242,13 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         fillOpacity: 0 // No fill
       };
     } else {
+      // Normal state view styling
       return {
         color: "#000000",
-        weight: feature.properties.name === selectedState ? 2 : 1,
+        weight: isSelected ? 2 : 1,
         opacity: 1,
-        fillColor: feature.properties.name === selectedState ? "#FF0000" : "#000000",
-        fillOpacity: feature.properties.name === selectedState ? 0.1 : 0,
+        fillColor: isSelected ? "#FF0000" : "#000000",
+        fillOpacity: isSelected ? 0.1 : 0,
       };
     }
   };
@@ -193,7 +261,7 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     const democratVotes = feature.properties["Voted Democrat"];
     const republicanVotes = feature.properties["Voted Republican"];
     const totalVotes = democratVotes + republicanVotes;
-    // console.log("Votes:", democratVotes, republicanVotes, totalVotes);
+    
     if (totalVotes === 0) return "#CCCCCC";
     const margin = Math.abs(democratVotes - republicanVotes) / totalVotes;
     const intensity = Math.min(1, 0.3 + (margin * 0.7));
@@ -203,6 +271,7 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
       return `rgba(255, 0, 0, ${intensity})`;
     }
   };
+  
   // Style for districts
   const districtStyle = {
     color: "#000000",
@@ -235,44 +304,176 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
   };
 
   const onEachFeature = (feature, layer) => {
+    const stateName = feature.properties.name;
+    
+    // Add state abbreviation labels when in state selection mode
+    if (isSelectingState) {
+      try {
+        // For states with MultiPolygon geometry
+        if (feature.geometry.type === 'MultiPolygon') {
+          // Use the largest polygon for label placement
+          let largestPolygon = feature.geometry.coordinates[0];
+          let maxSize = 0;
+          
+          feature.geometry.coordinates.forEach(polygon => {
+            const size = polygon[0].length;
+            if (size > maxSize) {
+              maxSize = size;
+              largestPolygon = polygon;
+            }
+          });
+          
+          // Add marker with state abbreviation
+          const stateAbbr = stateAbbreviations[stateName];
+          if (stateAbbr) {
+            const tooltip = L.tooltip({
+              permanent: true,
+              direction: 'center',
+              className: 'state-label',
+              offset: [0, 0]
+            });
+            
+            tooltip.setContent(stateAbbr);
+            layer.bindTooltip(tooltip).openTooltip();
+          }
+        } 
+        // For states with Polygon geometry
+        else if (feature.geometry.type === 'Polygon') {
+          // Add marker with state abbreviation
+          const stateAbbr = stateAbbreviations[stateName];
+          if (stateAbbr) {
+            const tooltip = L.tooltip({
+              permanent: true,
+              direction: 'center',
+              className: 'state-label',
+              offset: [0, 0]
+            });
+            
+            tooltip.setContent(stateAbbr);
+            layer.bindTooltip(tooltip).openTooltip();
+          }
+        }
+      } catch (e) {
+        console.error("Error adding label for state:", stateName, e);
+      }
+      
+      // Add hover effects for state selection
+      layer.on({
+        mouseover: () => {
+          setHoveredState(feature.properties.name);
+          
+          // Visual feedback on hover
+          layer.setStyle({
+            weight: 3,
+            color: '#2563EB',
+            fillOpacity: 0.7,
+            fillColor: '#3B82F6'
+          });
+        },
+        mouseout: () => {
+          setHoveredState(null);
+          
+          // Reset style
+          layer.setStyle(geoJSONStyle(feature));
+        }
+      });
+    }
+    
+    // Click handler for all modes
     layer.on('click', function (e) {
-      onStateSelect(feature.properties.name);
+      if (isSelectingState) {
+        // Visual feedback in selection mode
+        layer.setStyle({
+          weight: 4,
+          color: '#2563EB',
+          fillOpacity: 0.8,
+          fillColor: '#3B82F6'
+        });
+        
+        // Small delay for visual feedback
+        setTimeout(() => {
+          onStateSelect(feature.properties.name);
+        }, 300);
+      } else {
+        // Immediate state change in normal mode
+        onStateSelect(feature.properties.name);
+      }
     });
   };
 
+  // Decide on map properties based on mode
+  const mapProps = {
+    center: center,
+    zoom: zoom,
+    zoomControl: !isSelectingState,  // Only show zoom controls in state view
+    doubleClickZoom: !isSelectingState,
+    scrollWheelZoom: !isSelectingState,
+    touchZoom: !isSelectingState,
+    boxZoom: !isSelectingState,
+    keyboard: !isSelectingState,
+    dragging: !isSelectingState,
+    maxBounds: isSelectingState ? [[-90, -180], [90, 180]] : undefined
+  };
+
   return (
-    <div className="w-2/5 bg-gray-100 relative z-10">
-      <MapContainer
-        center={center}
-        zoom={zoom}
-        className="h-full w-full border border-gray-300"
-        // key={mapKey}
-        zoomAnimation={false}
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        />
-        <GeoJSON
-          data={statesGeoData}
-          style={geoJSONStyle}
-          onEachFeature={onEachFeature}
-        />
-        {shouldShowDistricts && (
-          <GeoJSON 
-            data={districts} 
-            style={districtStyle}
-            key={`districts-${selectedState}`}
-          />
-        )}
-        {shouldShowPrecincts && (
-          <GeoJSON 
-            data={precincts} 
-            style={getPrecinctStyle}
-            key={`precincts-${selectedState}-${heatMapType}`}
-          />
-        )}
-      </MapContainer>
+    <div className="h-full w-full bg-gray-100 relative">
+      {/* Container with internal padding */}
+      <div className="h-full w-full p-3">
+        <div className="h-full w-full bg-white rounded-lg shadow-sm overflow-hidden relative">
+          {/* The key prop on MapContainer forces a complete remount when the state changes */}
+          <MapContainer
+            key={mapKey}
+            {...mapProps}
+            className="h-full w-full"
+            style={{
+              height: '100%',
+              width: '100%',
+              borderRadius: '0.5rem' // Match parent border radius
+            }}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              noWrap={isSelectingState} // Prevent wrapping in selection mode
+            />
+            <GeoJSON
+              data={statesGeoData}
+              style={geoJSONStyle}
+              onEachFeature={onEachFeature}
+            />
+            {shouldShowDistricts && (
+              <GeoJSON 
+                data={districts} 
+                style={districtStyle}
+                key={`districts-${selectedState}`}
+              />
+            )}
+            {shouldShowPrecincts && (
+              <GeoJSON 
+                data={precincts} 
+                style={getPrecinctStyle}
+                key={`precincts-${selectedState}-${heatMapType}`}
+              />
+            )}
+          </MapContainer>
+          
+          {/* Selection tooltip - positioned within the padded container */}
+          {isSelectingState && hoveredState && (
+            <div className="absolute bottom-4 left-0 right-0 flex justify-center pointer-events-none">
+              <div 
+                className="bg-white bg-opacity-95 px-4 py-2 rounded-md shadow-lg text-center"
+                style={{
+                  transform: 'translateY(0)',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+                }}
+              >
+                <p className="text-sm font-semibold text-gray-800">{hoveredState}</p>
+                <p className="text-xs text-gray-600">Click to view details</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

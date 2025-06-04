@@ -58,8 +58,7 @@ const states = [
   "Wyoming",
 ];
 
-
-function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapType, onSignOut}) {
+function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapType, onSignOut }) {
   const [activeView, setActiveView] = useState("District");
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -81,47 +80,52 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
   const handleHeatMapTypeChange = (type) => {
     setSelectedOption(type);
     setHeatMapType(type);
-  }
+  };
 
   return (
-    <div className="w-full bg-gray-100 p-2 flex justify-between items-center shadow relative z-50">
-      <h1 className="text-2xl font-bold">
-        <span className="text-blue-700">Poli</span>
-        <span className="text-red-600">tech</span>
-      </h1>
-      <span className="text-2xl font-bold text-black ml-6 flex justify-center">
-        {selectedState} (2016)
-      </span>
-      <div className="flex items-center gap-6">
-        <select
-          className="text-gray-700 text-sm text-center border border-gray-300 rounded p-2 w-40 h-9"
-          value={selectedState}
-          onChange={handleStateChange}
-        >
-          <option value="">Select a State</option>
-          {states.map((state, index) => (
-            <option key={index} value={state}>
-              {state}
-            </option>
-          ))}
-        </select>
+    <div className="bg-gray-800 border-b border-gray-700 flex justify-between items-center p-4">
+      <div className="flex items-center">
+        <h1 className="text-xl font-bold">
+          <span className="text-blue-500">Poli</span>
+          <span className="text-red-500">tech</span>
+        </h1>
+        <div className="ml-8 text-lg">{selectedState ? `${selectedState} (2016)` : 'Select a State'}</div>
+      </div>
+      
+      <div className="flex items-center space-x-4">
+        <div className="relative">
+          <select 
+            className="bg-white text-gray-800 py-2 px-4 rounded"
+            value={selectedState}
+            onChange={handleStateChange}
+          >
+            <option value="">Select State</option>
+            {states.map((state, index) => (
+              <option key={index} value={state}>
+                {state}
+              </option>
+            ))}
+          </select>
+        </div>
+        
         <div className="flex space-x-2">
-          <button
-            className={`px-4 py-2 rounded-lg font-semibold transition duration-200 ${activeView === "District" ? "bg-blue-500 text-white" : "bg-gray-200 text-black hover:bg-gray-300"}`}
-            onClick={() => handleMapViewChange("District")}
+          <button 
+            className={`py-2 px-4 rounded ${mapView === 'District' ? 'bg-blue-500' : 'bg-gray-700'}`}
+            onClick={() => handleMapViewChange('District')}
           >
             District View
           </button>
-          <button
-            className={`px-4 py-2 rounded-lg font-semibold transition duration-200 ${activeView === "Precinct" ? "bg-blue-500 text-white" : "bg-gray-200 text-black hover:bg-gray-300"}`}
-            onClick={() => handleMapViewChange("Precinct")}
+          <button 
+            className={`py-2 px-4 rounded ${mapView === 'Precinct' ? 'bg-blue-500' : 'bg-gray-700'}`}
+            onClick={() => handleMapViewChange('Precinct')}
           >
             Precinct View
           </button>
         </div>
+
         <div className="relative z-[999]">
           <button
-            className="text-gray-700"
+            className="text-white"
             onClick={() => setShowSettingsMenu((prev) => !prev)}
           >
             <AdjustmentsHorizontalIcon className="h-6 w-6" />
@@ -151,21 +155,16 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
             </div>
           )}
         </div>
-        <div className="flex items-center gap-4">
-          <button className="text-gray-700">
-            <ArrowPathIcon className="h-6 w-6" />
-          </button>
-          <button
+        
+        <button 
+          className="bg-red-500 text-white py-2 px-4 rounded"
           onClick={onSignOut}
-          className="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded"
         >
           Sign Out
-          </button>
-        </div>
+        </button>
       </div>
     </div>
-
-);
+  );
 }
 
 export default TopNav;

@@ -42,10 +42,6 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     }
   };
 
-  // useEffect(() => {
-  //   handleSignIn();
-  // }, []);
-
   useEffect(() => {
     const fetchStateIfNeeded = async () => {
       if (!jwt || !selectedState) return;
@@ -87,23 +83,71 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   }, [selectedMenuItem]);
 
   const renderContent = () => {
+    // If no state is selected, show a message to select a state
+    if (!selectedState) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center p-6 bg-gray-700 rounded-xl shadow-md">
+            <h2 className="text-xl font-bold mb-3 text-blue-400">Welcome to Politech</h2>
+            <p className="text-base text-gray-300 mb-3">Please select a state from the map to view analysis data for the 2016 election.</p>
+            <div className="text-sm bg-blue-900 bg-opacity-50 p-3 rounded-lg">
+              <p className="text-gray-200">Click on any state on the map to begin exploring election and demographic data.</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // If state is selected but no menu item, show a message to select a menu item
+    if (!selectedMenuItem) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center p-6 bg-gray-700 rounded-lg">
+            <h2 className="text-lg font-bold mb-2 text-white">Welcome to {selectedState}</h2>
+            <p className="text-gray-300">Select a menu item from the left sidebar to view analysis</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Otherwise, render the appropriate content based on menu selection
     switch (selectedMenuItem) {
+      case 'Summary':
+        return <StateSummary />;
+      case 'Vote Seat Share Curve':
+        return <VoteSeatShareCurve data={stateData}/>;
+      case 'Ecological Inference':
+        return <EcoInference onMapData2={onMapData} onDemoData2={onDemoData} onCandiData2={onCandiData} />;
+      case 'Box Whisker Plot':
+        return <BoxWhiskerPanel />;
+      case 'Precinct Analysis':
+        return <ScatterPlotPanel/>;
+      case 'Opportunity Districts':
+        return <OpportunityDistricts />;
+      case 'Voting Data':
+        return <div className="p-4">Voting Data Content</div>;
+      case 'Demographic Data':
+        return <div className="p-4">Demographic Data Content</div>;
+      case 'Minority Population':
+        return <div className="p-4">Minority Population Content</div>;
+      case 'Income Level Data':
+        return <div className="p-4">Income Level Data Content</div>;
       case 'State Details':
         return <StateDetails />;
       case 'Fairness Analysis':
         return <FairnessAnalysis />;
       case 'Racial Analysis':
         return <RacialAnalysis />;
-      case 'Select Plan':
+      case 'Select':
         return <SelectPlan />;
-      case 'Compute Plan':
+      case 'Compute':
         return <ComputePlan />;
-      case 'Upload Plan':
+      case 'Upload':
         return <UploadPlan />;
       case 'MMD Analysis':
         return <MMDAnalysis />;
       default:
-        return <div>Select a menu item to view content</div>;
+        return <div className="p-4">Select a menu item to view content</div>;
     }
   };
 
@@ -116,6 +160,11 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   }, [activeTab]);
 
   const renderSubTabContent = () => {
+    // Only render sub-tab content if a state and menu item are selected
+    if (!selectedState || !selectedMenuItem) {
+      return null;
+    }
+
     switch (activeTab) {
       case 'Summary':
         return <StateSummary />;
@@ -130,67 +179,74 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       case 'Opportunity Districts':
         return <OpportunityDistricts />;
       case 'Voting Data':
-        return <div>Voting Data Content</div>;
+        return <div className="p-4">Voting Data Content</div>;
       case 'Demographic Data':
-        return <div>Demographic Data Content</div>;
+        return <div className="p-4">Demographic Data Content</div>;
       case 'Minority Population':
-        return <div>Minority Population Content</div>;
+        return <div className="p-4">Minority Population Content</div>;
       case 'Income Level Data':
-        return <div>Income Level Data Content</div>;
+        return <div className="p-4">Income Level Data Content</div>;
       case 'Plan Overview':
-        return <div></div>;
+        return <div className="p-4"></div>;
       case 'Compare Plans':
-        return <div>Compare Plans Content</div>;
+        return <div className="p-4">Compare Plans Content</div>;
       case 'Upload New Plan':
-        return <div>Upload New Plan Content</div>;
+        return <div className="p-4">Upload New Plan Content</div>;
       case 'Tab1':
-        return <div>Tab1 Content for MMD Analysis</div>;
+        return <div className="p-4">Tab1 Content for MMD Analysis</div>;
       case 'Tab2':
-        return <div>Tab2 Content for MMD Analysis</div>;
+        return <div className="p-4">Tab2 Content for MMD Analysis</div>;
       case 'Tab3':
-        return <div>Tab3 Content for MMD Analysis</div>;
+        return <div className="p-4">Tab3 Content for MMD Analysis</div>;
       case 'Tab4':
-        return <div>Tab4 Content for MMD Analysis</div>;
+        return <div className="p-4">Tab4 Content for MMD Analysis</div>;
       case 'Tab5':
-        return <div>Tab5 Content for MMD Analysis</div>;
+        return <div className="p-4">Tab5 Content for MMD Analysis</div>;
       case 'Tab6':
-        return <div>Tab6 Content for MMD Analysis</div>;
+        return <div className="p-4">Tab6 Content for MMD Analysis</div>;
       default:
-        return <div>Select a sub-tab to view content</div>;
+        return <div className="p-4"></div>;
     }
   };
 
   return (
-    <div className="w-3/5 bg-white p-4 relative">
-      <div className="absolute inset-0 border border-gray-300 flex flex-col p-4 space-y-2">
-        {/* Render scrollable sub-tabs with custom scrollbar */}
-        {(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') && (
-          <div className="flex overflow-x-auto space-x-4 pb-2 border-b scrollbar-hidden">
+    <div className="w-full h-full bg-gray-800 text-white flex flex-col">
+      {/* Sub-tabs - Fixed height, only show if we have a state and menu item selected */}
+      {selectedState && selectedMenuItem && (selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') && (
+        <div className="flex-shrink-0 px-4 pt-4">
+          <div className="flex overflow-x-auto space-x-2 pb-2 border-b border-gray-700">
             {(subTabs[selectedMenuItem] || []).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded-lg shadow-sm whitespace-nowrap
-                          transition duration-200 font-semibold 
+                className={`px-3 py-1.5 rounded text-sm whitespace-nowrap
+                          transition duration-200 font-medium 
                           ${
                             activeTab === tab
-                              ? 'bg-blue-500 text-white font-bold'
-                              : 'bg-gray-100 text-black-600 hover:bg-gray-200'
+                              ? 'bg-blue-500 text-white font-semibold'
+                              : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
                           }`}
               >
                 {tab}
               </button>
             ))}
           </div>
-        )}
-        {/* Render content based on selected main menu item */}
-        <div className={`${(selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') ? 'mt-4' : ''}`}>
+        </div>
+      )}
+      
+      {/* Content Area - Takes remaining space */}
+      <div className="flex-1 overflow-hidden">
+        {/* Main content */}
+        <div className="h-full">
           {renderContent()}
-          <div className="mt-4">
-            {/* Render sub-tab specific content */}
+        </div>
+        
+        {/* Sub-tab content - overlaid or conditionally rendered */}
+        {selectedState && selectedMenuItem && activeTab && (
+          <div className="h-full">
             {renderSubTabContent()}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

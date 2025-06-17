@@ -126,7 +126,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       case 'Box Whisker Plot':
         return <BoxWhiskerPanel />;
       case 'Precinct Analysis':
-        return <ScatterPlotPanel selectedState={selectedState}/>;
+        return <ScatterPlotPanel/>;
       case 'Opportunity Districts':
         return <OpportunityDistricts />;
       case 'Voting Data':

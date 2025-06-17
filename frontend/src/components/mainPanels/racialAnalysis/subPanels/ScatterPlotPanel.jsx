@@ -2,67 +2,11 @@ import React, { useState, useEffect } from "react";
 import ScatterPlot from "../../utils/plots/ScatterPlot";
 import axios from "axios";
 
-const stateAbbreviations = {
-  'Alabama': 'AL',
-  'Alaska': 'AK',
-  'Arizona': 'AZ',
-  'Arkansas': 'AR',
-  'California': 'CA',
-  'Colorado': 'CO',
-  'Connecticut': 'CT',
-  'Delaware': 'DE',
-  'Florida': 'FL',
-  'Georgia': 'GA',
-  'Hawaii': 'HI',
-  'Idaho': 'ID',
-  'Illinois': 'IL',
-  'Indiana': 'IN',
-  'Iowa': 'IA',
-  'Kansas': 'KS',
-  'Kentucky': 'KY',
-  'Louisiana': 'LA',
-  'Maine': 'ME',
-  'Maryland': 'MD',
-  'Massachusetts': 'MA',
-  'Michigan': 'MI',
-  'Minnesota': 'MN',
-  'Mississippi': 'MS',
-  'Missouri': 'MO',
-  'Montana': 'MT',
-  'Nebraska': 'NE',
-  'Nevada': 'NV',
-  'New Hampshire': 'NH',
-  'New Jersey': 'NJ',
-  'New Mexico': 'NM',
-  'New York': 'NY',
-  'North Carolina': 'NC',
-  'North Dakota': 'ND',
-  'Ohio': 'OH',
-  'Oklahoma': 'OK',
-  'Oregon': 'OR',
-  'Pennsylvania': 'PA',
-  'Rhode Island': 'RI',
-  'South Carolina': 'SC',
-  'South Dakota': 'SD',
-  'Tennessee': 'TN',
-  'Texas': 'TX',
-  'Utah': 'UT',
-  'Vermont': 'VT',
-  'Virginia': 'VA',
-  'Washington': 'WA',
-  'West Virginia': 'WV',
-  'Wisconsin': 'WI',
-  'Wyoming': 'WY'
-};
-
-const ScatterPlotPanel = (selectedState) => {
+const ScatterPlotPanel = () => {
   const [plotData, setPlotData] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("race");
   const [selectedOption, setSelectedOption] = useState("White");
   const [loading, setLoading] = useState(false);
-  // const [stateAbbreviation, setStateAbbreviation] = useState("LA");
-  const [regline, setRegline] = useState([]);
-  const stateAbbr = stateAbbreviations[selectedState];
 
   useEffect(() => {
     const fetchData = async () => {
@@ -79,14 +23,7 @@ const ScatterPlotPanel = (selectedState) => {
             biden: values[2] // Biden percentage
           })
         );
-        const reglineData = Object.entries(jsonData["regression_points"]).map(
-          ([, values]) => ({
-            x: values[0], // x for regression line
-            trump: values[1], // y for trump data regression line
-            biden: values[2] // y for biden data regression line
-          })
-        );
-        setRegline(reglineData);
+
         setPlotData(formattedData);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -139,10 +76,8 @@ const ScatterPlotPanel = (selectedState) => {
       {loading ? (
         <p className="text-center">Loading data...</p>
       ) : (
-      <div className="flex justify-center mt-20">
-        <ScatterPlot data={plotData} category={selectedCategory} option={selectedOption} regline={regline}/>
-      </div>
-    )}
+        <ScatterPlot data={plotData} category={selectedCategory} option={selectedOption} />
+      )}
     </div>
   );
 };

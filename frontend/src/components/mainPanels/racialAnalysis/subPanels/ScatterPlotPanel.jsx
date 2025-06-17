@@ -71,7 +71,6 @@ const ScatterPlotPanel = (selectedState) => {
         const fileName = `LA_${selectedCategory}_${selectedOption.toLowerCase().replace(/\s+/g, "_")}_gingles.json`;
         const response = await axios.get(`/data/${fileName}`);
         const jsonData = response.data;
-
         const formattedData = Object.entries(jsonData.precincts).map(
           ([, values]) => ({
             x: values[0], // demographic percentage

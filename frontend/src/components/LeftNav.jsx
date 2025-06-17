@@ -1,188 +1,80 @@
-import React, { useState } from "react";
-import {
-  Card,
-  Typography,
-  List,
-  ListItem,
-  ListItemPrefix,
-  Accordion,
-  AccordionHeader,
-  AccordionBody,
-} from "@material-tailwind/react";
-import {
-  HomeIcon,
-  GlobeAmericasIcon,
-  UserCircleIcon,
-  ChevronDownIcon,
-} from "@heroicons/react/24/solid";
+import React from 'react';
 
-function MultiLevelSidebar({ handleSelectedMenuItem }) {
-  const [open, setOpen] = useState(null);
-  const [selectedTab, setSelectedTab] = useState(""); // State to track the selected tab
-
-  const handleOpen = (value) => {
-    setOpen(open === value ? null : value);
-  };
-
-  const handleTabClick = (tabName) => {
-    setSelectedTab(tabName); // Update the selected tab
-    handleSelectedMenuItem(tabName); // Call the parent handler
-  };
+function LeftNav({ handleSelectedMenuItem }) {
+  const navSections = [
+    {
+      title: "Charts",
+      items: [
+        "Summary",
+        "Vote Seat Share Curve", 
+        "Ecological Inference", 
+        "Box Whisker Plot", 
+        "Precinct Analysis", 
+        "Opportunity Districts"
+      ]
+    },
+    {
+      title: "Plans",
+      items: ["Select", "Compute", "Upload"]
+    },
+    {
+      title: "MMD Analysis",
+      items: []
+    }
+  ];
 
   return (
-    <Card className="w-full max-w-[12rem] p-1 shadow-xl shadow-blue-gray-900/5 overflow-y-auto text-black">
-      <List>
-        {/* State Details */}
-        <Accordion
-          open={open === "stateDetails"}
-          icon={
-            <ChevronDownIcon
-              strokeWidth={2.5}
-              className={`mx-auto h-4 w-4 transition-transform ${
-                open === "stateDetails" ? "rotate-180" : ""
-              }`}
-            />
-          }
-        >
-          <ListItem
-            className={`px-1 py-1 ${
-              selectedTab === "State Details" ? "bg-gray-200" : ""
-            }`}
-            selected={open === "stateDetails"}
-          >
-            <AccordionHeader
-              onClick={() => {
-                handleOpen("stateDetails");
-                handleTabClick("State Details");
-              }}
-              className="border-b-0 p-0.25"
-            >
-              <ListItemPrefix className="pr-2">
-                {" "}
-                {/* Added padding-right */}
-                <HomeIcon className="h-5 w-5" />
-              </ListItemPrefix>
-              <Typography
-                color="blue-gray"
-                className="mr-auto font-normal text-lg"
-              >
-                State Details
-              </Typography>
-            </AccordionHeader>
-          </ListItem>
-          {open === "stateDetails" && (
-            <AccordionBody className="py-0 pl-2">
-              <List className="py-1 text-black">
-                <ListItem
-                  onClick={() => handleTabClick("Fairness Analysis")}
-                  className={`text-base px-1 py-1 ${
-                    selectedTab === "Fairness Analysis" ? "bg-gray-200" : ""
-                  }`}
-                >
-                  Fairness Analysis
-                </ListItem>
-                <ListItem
-                  onClick={() => handleTabClick("Racial Analysis")}
-                  className={`text-base px-1 py-1 ${
-                    selectedTab === "Racial Analysis" ? "bg-gray-200" : ""
-                  }`}
-                >
-                  Racial Analysis
-                </ListItem>
-              </List>
-            </AccordionBody>
-          )}
-        </Accordion>
-
-        {/* Plans */}
-        <Accordion
-          open={open === "plans"}
-          icon={
-            <ChevronDownIcon
-              strokeWidth={2.5}
-              className={`mx-auto h-4 w-4 transition-transform ${
-                open === "plans" ? "rotate-180" : ""
-              }`}
-            />
-          }
-        >
-          <ListItem
-            className={`px-1 py-1 ${
-              selectedTab === "Plans" ? "bg-gray-200" : ""
-            }`}
-            selected={open === "plans"}
-          >
-            <AccordionHeader
-              onClick={() => {
-                handleOpen("plans");
-                handleTabClick("Plans");
-              }}
-              className="border-b-0 p-0.25"
-            >
-              <ListItemPrefix className="pr-1">
-                {" "}
-                {/* Added padding-right */}
-                <GlobeAmericasIcon className="h-5 w-5" />
-              </ListItemPrefix>
-              <Typography
-                color="blue-gray"
-                className="mr-auto font-normal text-lg"
-              >
-                Plans
-              </Typography>
-            </AccordionHeader>
-          </ListItem>
-          {open === "plans" && (
-            <AccordionBody className="py-0 pl-2">
-              <List className="p-0 text-black">
-                <ListItem
-                  onClick={() => handleTabClick("Select Plan")}
-                  className={`text-base px-1 py-1 ${
-                    selectedTab === "Select Plan" ? "bg-gray-200" : ""
-                  }`}
-                >
-                  Select
-                </ListItem>
-                <ListItem
-                  onClick={() => handleTabClick("Compute Plan")}
-                  className={`text-base px-1 py-1 ${
-                    selectedTab === "Compute Plan" ? "bg-gray-200" : ""
-                  }`}
-                >
-                  Compute
-                </ListItem>
-                <ListItem
-                  onClick={() => handleTabClick("Upload Plan")}
-                  className={`text-base px-1 py-1 ${
-                    selectedTab === "Upload Plan" ? "bg-gray-200" : ""
-                  }`}
-                >
-                  Upload
-                </ListItem>
-              </List>
-            </AccordionBody>
-          )}
-        </Accordion>
-
-        {/* MMD Analysis */}
-        <ListItem
-          className={`px-1 py-1 ${
-            selectedTab === "MMD Analysis" ? "bg-gray-200" : ""
-          }`}
-          onClick={() => handleTabClick("MMD Analysis")}
-        >
-          <ListItemPrefix className="pr-1">
-            {" "}
-            {/* Added padding-right */}
-            <UserCircleIcon className="h-5 w-5" />
-          </ListItemPrefix>
-          <Typography color="blue-gray" className="mr-auto font-normal text-lg">
-            MMD Analysis
-          </Typography>
-        </ListItem>
-      </List>
-    </Card>
+    <div className="w-64 bg-gray-800 flex flex-col">
+      {/* Profile Section */}
+      <div className="p-4 flex flex-col items-center border-b border-gray-700">
+        <div className="w-24 h-24 rounded-full bg-blue-500 mb-4 flex items-center justify-center overflow-hidden">
+          {/* Placeholder for profile picture */}
+          <svg className="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd"></path>
+          </svg>
+        </div>
+        <h2 className="text-xl font-bold">User Name</h2>
+        <p className="text-gray-400 text-sm">Political Analyst</p>
+      </div>
+      
+      {/* Navigation Menu */}
+      <div className="flex-1 overflow-y-auto">
+        {navSections.map((section, idx) => (
+          <div key={idx} className="py-2">
+            <h3 className="px-4 py-2 text-gray-400 uppercase text-xs font-bold">{section.title}</h3>
+            <ul>
+              {section.items.map((item, itemIdx) => (
+                <li key={itemIdx} className="px-4">
+                  <button 
+                    className="w-full text-left py-2 px-2 rounded hover:bg-gray-700 flex items-center"
+                    onClick={() => handleSelectedMenuItem(item)}
+                  >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    {item}
+                  </button>
+                </li>
+              ))}
+              {section.title === "MMD Analysis" && (
+                <li className="px-4">
+                  <button 
+                    className="w-full text-left py-2 px-2 rounded hover:bg-gray-700 flex items-center"
+                    onClick={() => handleSelectedMenuItem("MMD Analysis")}
+                  >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                    </svg>
+                    Analysis Dashboard
+                  </button>
+                </li>
+              )}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
-export default MultiLevelSidebar;
+export default LeftNav;

@@ -38,20 +38,22 @@ function StateDetails() {
           }}
           className={`px-6 py-2 rounded ${selectedOption === 'State' ? 'bg-gray-300 text-black' : 'text-gray-500'}`}
         >
-          State
+          State Overview
         </button>
 
         {/* District Dropdown */}
         <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setSelectedOption('District')}
-            className={`px-4 py-2 rounded flex items-center gap-2 ${selectedOption === 'District' ? 'bg-gray-300 text-black' : 'text-gray-500'}`}
-          >
-            {selectedDistrict}
-            <span onClick={toggleDropdown} className="cursor-pointer text-sm ml-2">
-              {isDropdownOpen ? '▲' : '▼'}
-            </span>
-          </button>
+        <button
+          onClick={() => setSelectedOption('District')}
+          className={`px-4 py-2 rounded flex items-center gap-2 border ${
+            selectedOption === 'District' ? 'bg-gray-300 text-black border-gray-500' : 'text-gray-500 border-gray-300'
+          }`}
+        >
+          {selectedDistrict}
+          <span onClick={toggleDropdown} className="cursor-pointer text-sm ml-2">
+            {isDropdownOpen ? '▲' : '▼'}
+          </span>
+        </button>
 
           {/* Dropdown Menu */}
           {isDropdownOpen && (

@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import statesGeoData from '../assets/map.json';
 
+
 const stateCoordinates = {
   'Alabama': [32.806671, -86.791130],
   'Alaska': [61.370716, -149.493686],
@@ -110,6 +111,17 @@ const stateAbbreviations = {
   'Wyoming': 'WY'
 };
 
+const raceKeys = {
+  "WHITE_POP": "WHITE_POP",
+  "BLACK_POP": "BLACK_POP",
+  "Hispanic": "Hispanic",
+  "Asian": "Asian",
+  "NATIVE_POP": "NATIVE_POP",
+  "PACIFIC_POP": "PACIFIC_POP",
+  "Other": "Other",
+  "TWO_PLUS_POP": "TWO_PLUS_POP"
+};
+
 function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
   
   // Initialize state variables
@@ -187,22 +199,62 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
 
   const getVoteColor = (feature) => {
     if (!feature.properties || !feature.properties["Voted Democrat"] || !feature.properties["Voted Republican"]) {
-      return "#CCCCCC";
+      return "#CCCCCC"; // Gray for no data
     }
     
     const democratVotes = feature.properties["Voted Democrat"];
     const republicanVotes = feature.properties["Voted Republican"];
     const totalVotes = democratVotes + republicanVotes;
-    // console.log("Votes:", democratVotes, republicanVotes, totalVotes);
-    if (totalVotes === 0) return "#CCCCCC";
-    const margin = Math.abs(democratVotes - republicanVotes) / totalVotes;
-    const intensity = Math.min(1, 0.3 + (margin * 0.7));
-    if (democratVotes > republicanVotes) {
-      return `rgba(0, 0, 255, ${intensity})`;
+    
+    if (totalVotes === 0) return "#CCCCCC"; // Gray for tie
+    
+    const democratPercent = (democratVotes / totalVotes) * 100;
+    const republicanPercent = (republicanVotes / totalVotes) * 100;
+    const margin = Math.max(Math.abs(democratPercent - 50), Math.abs(republicanPercent - 50));
+
+    const isTie = Math.abs(democratPercent - republicanPercent) < 5; // Adjust as needed
+    
+    if (democratPercent > republicanPercent) {
+      // Democrat majority
+      if (margin > 30) return "#1E3A8A";
+      if (margin > 15) return "#1D4ED8"; 
+      if (margin > 10) return "#3B82F6"; 
+      if (margin > 5) return "#93C5FD"; 
+      return "#DBEAFE";
     } else {
-      return `rgba(255, 0, 0, ${intensity})`;
+      // Republican majority
+      if (margin > 30) return "#7F1D1D";
+      if (margin > 15) return "#B91C1C";
+      if (margin > 10) return "#DC2626";
+      if (margin > 5) return "#FCA5A5";
+      return "#FEE2E2";
     }
   };
+
+
+  const getRaceColor = (feature) => {
+    const total = feature.properties["Total Population"];
+    const selectedGroup = heatMapType.replace("Race: ", "");
+    const raceKey = raceKeys[selectedGroup];
+
+    // Safety check
+    if (!raceKey || total == null || total === 0) return "#f5f5f5";
+
+    const count = feature.properties[raceKey];
+    if (count == null) return "#f5f5f5";
+
+    const percent = (count / total) * 100;
+
+    // Orange gradient (light to dark)
+    if (percent > 75) return "#7f2704";
+    if (percent > 50) return "#d94801";
+    if (percent > 30) return "#f16913";
+    if (percent > 15) return "#fd8d3c";
+    if (percent > 5)  return "#fdae6b";
+    return "#feedde";
+  };
+
+
   // Style for districts
   const districtStyle = {
     color: "#000000",
@@ -222,22 +274,97 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         fillColor: getVoteColor(feature),
         fillOpacity: 0.7
       };
-    } else {
-      // Default styling
+    } else if (heatMapType.startsWith("Race: ")) {
       return {
         color: "#000000",
         weight: 1,
         opacity: 0.5,
-        fillColor: "#FF0000",
-        fillOpacity: 0.1
+        fillColor: getRaceColor(feature),
+        fillOpacity: 0.7
       };
     }
+    return {
+      color: "#000000",
+      weight: 1,
+      opacity: 0.5,
+      fillColor: "#FF0000",
+      fillOpacity: 0.1
+    };
   };
+
 
   const onEachFeature = (feature, layer) => {
     layer.on('click', function (e) {
       onStateSelect(feature.properties.name);
     });
+  };
+
+  const renderVoteLegend = () => {
+    if (heatMapType !== 'Vote' || !shouldShowPrecincts) return null;
+
+    return (
+      <div className="absolute bottom-4 right-4 bg-white p-4 rounded shadow-md z-[9999] pointer-events-auto">
+        <div className="flex">
+          {/* Democrat Legend */}
+          <div className="mr-6">
+            <div className="font-bold mb-2">Democrat Margin Democrat</div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-gray-300 mr-2"></div>
+              <span>Tie / No Data</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-blue-900 mr-2"></div>
+              <span>&gt;30%</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-blue-700 mr-2"></div>
+              <span>15%-30%</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-blue-500 mr-2"></div>
+              <span>10%-15%</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-blue-300 mr-2"></div>
+              <span>5%-10%</span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-4 h-4 bg-blue-100 mr-2"></div>
+              <span>&lt;5%</span>
+            </div>
+          </div>
+
+          {/* Republican Legend */}
+          <div>
+            <div className="font-bold mb-2">Voting Margin Republican</div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-gray-300 mr-2"></div>
+              <span>Tie / No Data</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-red-900 mr-2"></div>
+              <span>&gt;30%</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-red-700 mr-2"></div>
+              <span>15%-30%</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-red-500 mr-2"></div>
+              <span>10%-15%</span>
+            </div>
+            <div className="flex items-center mb-1">
+              <div className="w-4 h-4 bg-red-300 mr-2"></div>
+              <span>5%-10%</span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-4 h-4 bg-red-100 mr-2"></div>
+              <span>&lt;5%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -246,8 +373,8 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         center={center}
         zoom={zoom}
         className="h-full w-full border border-gray-300"
-        // key={mapKey}
         zoomAnimation={false}
+        key={center[0]}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -273,8 +400,10 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
           />
         )}
       </MapContainer>
+      {renderVoteLegend()}
     </div>
   );
 }
+
 
 export default MapPanel;

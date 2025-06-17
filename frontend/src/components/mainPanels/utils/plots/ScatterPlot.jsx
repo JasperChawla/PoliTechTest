@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import * as d3 from "d3";
 
-const ScatterPlot = ({ data, option, category }) => {
+const ScatterPlot = ({ data, option, category, regline }) => {
   const svgRef = useRef();
 
   useEffect(() => {
@@ -45,23 +45,23 @@ const ScatterPlot = ({ data, option, category }) => {
       .call(d3.axisBottom(xScale).ticks(10))
       .selectAll("text")
       .style("fill", "#555")
-      .style("font-size", "14px");
+      .style("font-size", "16px");
 
     // X-axis label
     chart.append("text")
       .attr("x", chartWidth / 2)
       .attr("y", chartHeight + 40)
       .attr("text-anchor", "middle")
-      .style("font-size", "16px")
-      .style("fill", "#333")
+      .style("font-size", "20px")
+      .style("fill", "bold")
       .text(option + " Percentage");
 
     // Draw y-axis
     chart.append("g")
       .call(d3.axisLeft(yScale).ticks(10))
       .selectAll("text")
-      .style("fill", "#555")
-      .style("font-size", "14px");
+      .style("fill", "bold")
+      .style("font-size", "16px");
 
     // Y-axis label
     chart.append("text")
@@ -69,8 +69,8 @@ const ScatterPlot = ({ data, option, category }) => {
       .attr("x", -chartHeight / 2)
       .attr("y", -50)
       .attr("text-anchor", "middle")
-      .style("font-size", "16px")
-      .style("fill", "#333")
+      .style("font-size", "20px")
+      .style("fill", "bold")
       .text("Vote Percentage");
 
     // Draw scatter points for Trump (red)
@@ -80,7 +80,7 @@ const ScatterPlot = ({ data, option, category }) => {
       .append("circle")
       .attr("cx", d => xScale(d.x))
       .attr("cy", d => yScale(d.trump))
-      .attr("r", 1)
+      .attr("r", 1.3)
       .attr("fill", "red");
 
     // Draw scatter points for Biden (blue)
@@ -90,9 +90,34 @@ const ScatterPlot = ({ data, option, category }) => {
       .append("circle")
       .attr("cx", d => xScale(d.x))
       .attr("cy", d => yScale(d.biden))
-      .attr("r", 1)
+      .attr("r", 1.3)
       .attr("fill", "blue");
-  }, [data]);
+
+    const filteredTrumpRegline = regline.filter(d => d.trump >= 0 && d.trump <= 100);
+    const filteredBidenRegline = regline.filter(d => d.biden >= 0 && d.biden <= 100);
+
+    // Draw regression line for Trump (red)
+    chart.append("path")
+      .datum(filteredTrumpRegline)
+      .attr("fill", "none")
+      .attr("stroke", "red")
+      .attr("stroke-width",2.7)
+      .attr("d", d3.line()
+        .x(d => xScale(d.x))
+        .y(d => yScale(d.trump))
+      );
+
+    // Draw regression line for Biden (blue)
+    chart.append("path")
+      .datum(filteredBidenRegline)
+      .attr("fill", "none")
+      .attr("stroke", "blue")
+      .attr("stroke-width", 2.7)
+      .attr("d", d3.line()
+        .x(d => xScale(d.x))
+        .y(d => yScale(d.biden))
+      );
+  }, [data, regline]);
 
   return <svg ref={svgRef}></svg>;
 };

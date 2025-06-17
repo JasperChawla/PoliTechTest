@@ -129,24 +129,54 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
           {showSettingsMenu && (
             <div className="absolute top-10 right-0 w-40 bg-white shadow-lg rounded-lg border z-50 py-2">
               {['None', 'Vote', 'Income', 'Race'].map((option) => (
-                <button
-                  key={option}
-                  onClick={() => {
-                    handleHeatMapTypeChange(option);
-                  }}
-                  className="w-full px-4 py-2 flex items-center gap-2 hover:bg-gray-100"
-                >
-                  <span
-                    className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
-                      selectedOption === option ? 'border-blue-600' : 'border-gray-400'
-                    }`}
+                <div key={option}>
+                  <button
+                    onClick={() => {
+                      if (option !== "Race") {
+                        handleHeatMapTypeChange(option);
+                      } else {
+                        setSelectedOption((prev) => (prev === "Race" ? null : "Race"));
+                      }
+                    }}
+                    className="w-full px-4 py-2 flex items-center gap-2 hover:bg-gray-100"
                   >
-                    {selectedOption === option && (
-                      <span className="h-2 w-2 rounded-full bg-blue-600"></span>
-                    )}
-                  </span>
-                  <span className="text-sm text-gray-700">{option}</span>
-                </button>
+                    <span
+                      className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                        selectedOption === option ? "border-blue-600" : "border-gray-400"
+                      }`}
+                    >
+                      {selectedOption === option && (
+                        <span className="h-2 w-2 rounded-full bg-blue-600"></span>
+                      )}
+                    </span>
+                    <span className="text-sm text-gray-700">{option}</span>
+                  </button>
+
+                  {option === "Race" && selectedOption === "Race" && (
+                    <div className="ml-6 mt-1 space-y-1">
+                      {[
+                        "WHITE_POP",
+                        "BLACK_POP",
+                        "Hispanic",
+                        "Asian",
+                        "NATIVE_POP",
+                        "PACIFIC_POP",
+                        "Other",
+                        "TWO_PLUS_POP",
+                      ].map((group) => (
+                        <button
+                          key={group}
+                          onClick={() => {
+                            handleHeatMapTypeChange(`Race: ${group}`);
+                          }}
+                          className="w-full px-4 py-1 text-left text-sm text-gray-600 hover:bg-gray-100"
+                        >
+                          {group.replace("_POP", "").replace("TWO_PLUS", "Two+")}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           )}

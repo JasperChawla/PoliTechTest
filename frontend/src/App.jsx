@@ -118,7 +118,7 @@ function App() {
 
   return (
     <StateDataProvider>
-      <div className="flex h-screen bg-gray-900 text-white">
+      <div className="flex h-screen bg-white text-gray-900">
         {/* Left Sidebar - Now using the LeftNav component */}
         <LeftNav handleSelectedMenuItem={handleSelectedMenuItem} />
         
@@ -147,13 +147,13 @@ function App() {
             <div className="flex h-[calc(100vh-150px)] gap-4">
               
               {/* Left Column - Main Panel (60% width) */}
-              <div className="bg-gray-800 rounded overflow-hidden w-3/5 flex flex-col">
-                <div className="flex-shrink-0 p-3 border-b border-gray-700">
+              <div className="bg-gray-100 rounded overflow-hidden w-3/5 flex flex-col">
+                <div className="flex-shrink-0 p-3 border-b border-gray-300">
                   <div className="flex items-center justify-between">
                     <div className="flex space-x-2">
                       <button className="px-3 py-1 bg-gray-700 text-white rounded-md text-sm">State Overview</button>
                       <div className="relative">
-                        <select className="bg-gray-700 text-white py-1 pl-3 pr-6 rounded-md appearance-none text-sm">
+                        <select className="bg-gray-200 text-gray-900 py-1 pl-3 pr-6 rounded-md appearance-none text-sm">
                           <option>District 01</option>
                           <option>District 02</option>
                           <option>District 03</option>
@@ -175,7 +175,9 @@ function App() {
                       {tabs.map((tab, index) => (
                         <button
                           key={index}
-                          className={`px-4 py-2 text-sm font-medium ${activeTabIndex === index ? 'text-blue-500 border-b-2 border-blue-500' : 'text-gray-400 hover:text-gray-300'}`}
+                            className={`px-4 py-2 text-sm font-medium ${
+                              activeTabIndex === index ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-800'
+                            }`}
                           onClick={() => setActiveTabIndex(index)}
                         >
                           {tab}
@@ -198,13 +200,13 @@ function App() {
               </div>
               
               {/* Right Column - Map Panel (35% width) */}
-              <div className="bg-gray-800 rounded overflow-hidden w-[35%] flex flex-col">
-                <div className="flex-shrink-0 p-3 border-b border-gray-700">
+              <div className="bg-gray-100 rounded overflow-hidden w-[35%] flex flex-col">
+                <div className="flex-shrink-0 p-3 border-b border-gray-300">
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold">Geographic View</h2>
                   </div>
                 </div>
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 h-full overflow-hidden">
                   {selectedState && (
                     <MapPanel
                       selectedState={selectedState}
@@ -220,8 +222,8 @@ function App() {
             {/* Choropleth Map Section - Hidden on main dashboard view */}
             {mapData && demographic && candidate && (
               <div className="hidden">
-                <div className="bg-gray-800 rounded overflow-hidden">
-                  <div className="p-2 border-b border-gray-700">
+                <div className="bg-gray-100 rounded overflow-hidden">
+                  <div className="p-2 border-b border-gray-300">
                     <div className="flex items-center justify-between">
                       <h2 className="text-lg font-semibold">Demographic Visualization</h2>
                     </div>

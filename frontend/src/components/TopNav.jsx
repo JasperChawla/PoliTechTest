@@ -83,40 +83,48 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
   };
 
   return (
-    <div className="bg-gray-800 border-b border-gray-700 flex justify-between items-center p-4">
+    <div className="bg-white border-b border-gray-300 flex justify-between items-center p-4 text-gray-900">
       <div className="flex items-center">
         <h1 className="text-xl font-bold">
-          <span className="text-blue-500">Poli</span>
-          <span className="text-red-500">tech</span>
+          <span className="text-blue-600">Poli</span>
+          <span className="text-red-600">tech</span>
         </h1>
-        <div className="ml-8 text-lg">{selectedState ? `${selectedState} (2016)` : 'Select a State'}</div>
+        <div className="ml-8 text-lg">
+          {selectedState ? `${selectedState} (2016)` : 'Select a State'}
+        </div>
       </div>
-      
+
       <div className="flex items-center space-x-4">
         <div className="relative">
-          <select 
-            className="bg-white text-gray-800 py-2 px-4 rounded"
+          <select
+            className="bg-gray-100 text-gray-900 py-2 px-4 rounded border border-gray-300"
             value={selectedState}
             onChange={handleStateChange}
           >
             <option value="">Select State</option>
             {states.map((state, index) => (
-              <option key={index} value={state}>
-                {state}
-              </option>
+              <option key={index} value={state}>{state}</option>
             ))}
           </select>
         </div>
-        
+
         <div className="flex space-x-2">
-          <button 
-            className={`py-2 px-4 rounded ${mapView === 'District' ? 'bg-blue-500' : 'bg-gray-700'}`}
+          <button
+            className={`py-2 px-4 rounded text-sm font-medium ${
+              mapView === 'District'
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-200 text-gray-800'
+            }`}
             onClick={() => handleMapViewChange('District')}
           >
             District View
           </button>
-          <button 
-            className={`py-2 px-4 rounded ${mapView === 'Precinct' ? 'bg-blue-500' : 'bg-gray-700'}`}
+          <button
+            className={`py-2 px-4 rounded text-sm font-medium ${
+              mapView === 'Precinct'
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-200 text-gray-800'
+            }`}
             onClick={() => handleMapViewChange('Precinct')}
           >
             Precinct View
@@ -125,13 +133,13 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
 
         <div className="relative z-[999]">
           <button
-            className="text-white"
+            className="text-gray-800"
             onClick={() => setShowSettingsMenu((prev) => !prev)}
           >
             <AdjustmentsHorizontalIcon className="h-6 w-6" />
           </button>
           {showSettingsMenu && (
-            <div className="absolute top-10 right-0 w-40 bg-white shadow-lg rounded-lg border z-50 py-2">
+            <div className="absolute top-10 right-0 w-40 bg-white shadow-lg rounded-lg border border-gray-200 z-50 py-2">
               {['None', 'Vote', 'Income', 'Race'].map((option) => (
                 <div key={option}>
                   <button
@@ -142,7 +150,7 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
                         setSelectedOption((prev) => (prev === "Race" ? null : "Race"));
                       }
                     }}
-                    className="w-full px-4 py-2 flex items-center gap-2 hover:bg-gray-100"
+                    className="w-full px-4 py-2 flex items-center gap-2 hover:bg-gray-100 text-gray-800"
                   >
                     <span
                       className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
@@ -153,7 +161,7 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
                         <span className="h-2 w-2 rounded-full bg-blue-600"></span>
                       )}
                     </span>
-                    <span className="text-sm text-gray-700">{option}</span>
+                    <span className="text-sm">{option}</span>
                   </button>
 
                   {option === "Race" && selectedOption === "Race" && (
@@ -170,10 +178,8 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
                       ].map((group) => (
                         <button
                           key={group}
-                          onClick={() => {
-                            handleHeatMapTypeChange(`Race: ${group}`);
-                          }}
-                          className="w-full px-4 py-1 text-left text-sm text-gray-600 hover:bg-gray-100"
+                          onClick={() => handleHeatMapTypeChange(`Race: ${group}`)}
+                          className="w-full px-4 py-1 text-left text-sm text-gray-700 hover:bg-gray-100"
                         >
                           {group.replace("_POP", "").replace("TWO_PLUS", "Two+")}
                         </button>
@@ -185,9 +191,9 @@ function TopNav({ selectedState, onStateSelect, mapView, setMapView, setHeatMapT
             </div>
           )}
         </div>
-        
-        <button 
-          className="bg-red-500 text-white py-2 px-4 rounded"
+
+        <button
+          className="bg-red-500 text-white py-2 px-4 rounded text-sm font-medium"
           onClick={onSignOut}
         >
           Sign Out

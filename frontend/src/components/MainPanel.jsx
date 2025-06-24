@@ -96,11 +96,11 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     if (!selectedState) {
       return (
         <div className="flex items-center justify-center h-full">
-          <div className="text-center p-6 bg-gray-700 rounded-xl shadow-md">
-            <h2 className="text-xl font-bold mb-3 text-blue-400">Welcome to Politech</h2>
-            <p className="text-base text-gray-300 mb-3">Please select a state from the map to view analysis data for the 2016 election.</p>
-            <div className="text-sm bg-blue-900 bg-opacity-50 p-3 rounded-lg">
-              <p className="text-gray-200">Click on any state on the map to begin exploring election and demographic data.</p>
+          <div className="text-center p-6 bg-gray-100 rounded-xl shadow-md">
+            <h2 className="text-xl font-bold mb-3 text-blue-600">Welcome to Politech</h2>
+            <p className="text-base text-gray-600 mb-3">Please select a state from the map to view analysis data for the 2016 election.</p>
+            <div className="text-sm bg-blue-100 p-3 rounded-lg">
+              <p className="text-gray-700">Click on any state on the map to begin exploring election and demographic data.</p>
             </div>
           </div>
         </div>
@@ -111,8 +111,8 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     if (!selectedMenuItem) {
       return (
         <div className="flex items-center justify-center h-full">
-          <div className="text-center p-6 bg-gray-700 rounded-lg">
-            <h2 className="text-lg font-bold mb-2 text-white">Welcome to {selectedState}</h2>
+          <div className="text-center p-6 bg-gray-200 rounded-lg">
+            <h2 className="text-lg font-bold mb-2 text-gray-900">Welcome to {selectedState}</h2>
             <p className="text-gray-300">Select a menu item from the left sidebar to view analysis</p>
           </div>
         </div>
@@ -219,7 +219,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
   };
 
   return (
-    <div className="w-full h-full bg-gray-800 text-white flex flex-col">
+    <div className="w-full h-full bg-white text-gray-900 flex flex-col">
       {/* Sub-tabs - Fixed height, only show if we have a state and menu item selected */}
       {selectedState && selectedMenuItem && (selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') && (
         <div className="flex-shrink-0 px-4 pt-4">
@@ -232,8 +232,8 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
                           transition duration-200 font-medium 
                           ${
                             activeTab === tab
-                              ? 'bg-blue-500 text-white font-semibold'
-                              : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                              ? 'bg-blue-500 text-gray-900 font-semibold'
+                              : 'bg-gray-200 text-gray-300 hover:bg-gray-100'
                           }`}
               >
                 {tab}

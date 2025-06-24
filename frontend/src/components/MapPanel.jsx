@@ -458,12 +458,24 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
       }
     });
   };
-
+  // Decide on map properties based on mode
+  const mapProps = {
+    center: center,
+    zoom: zoom,
+    zoomControl: !isSelectingState,  // Only show zoom controls in state view
+    doubleClickZoom: !isSelectingState,
+    scrollWheelZoom: !isSelectingState,
+    touchZoom: !isSelectingState,
+    boxZoom: !isSelectingState,
+    keyboard: !isSelectingState,
+    dragging: !isSelectingState,
+    maxBounds: isSelectingState ? [[-90, -180], [90, 180]] : undefined
+  };
   const renderVoteLegend = () => {
     if (heatMapType !== 'Vote' || !shouldShowPrecincts) return null;
 
     return (
-      <div className="absolute bottom-4 right-4 bg-white p-4 rounded shadow-md z-[9999] pointer-events-auto">
+      <div className="absolute bottom-3 right-3 bg-white text-black text-xs p-2 rounded-md shadow-lg z-[9999] w-60">
         <div className="flex">
           {/* Democrat Legend */}
           <div className="mr-6">
@@ -528,13 +540,16 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
   };
 
   return (
-    <div className="w-2/5 bg-gray-100 relative z-10">
+    <div className="w-full h-full bg-gray-100 relative z-10">
       <MapContainer
-        center={center}
-        zoom={zoom}
-        className="h-full w-full border border-gray-300"
-        zoomAnimation={false}
-        key={center[0]}
+            key={mapKey}
+            {...mapProps}
+            className="h-full w-full"
+            style={{
+              height: '100%',
+              width: '100%',
+              borderRadius: '0.5rem' // Match parent border radius
+            }}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

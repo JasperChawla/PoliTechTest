@@ -82,6 +82,9 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     'Compute Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
     'Upload Plan': ['Plan Overview', 'Compare Plans', 'Upload New Plan'],
     'MMD Analysis': ['Tab1', 'Tab2', 'Tab3', 'Tab4', 'Tab5', 'Tab6'],
+    'Demographic Summary': ['Demographic Summary', 'Representative Data'],
+    'Demographic Analysis': ['Scatter Plot', 'Ecological Inference'],
+    'Political Fairness': ['Box and Whisker', 'Vote Seat Share Curve'],
   };
 
   // Set active tab to the first sub-tab of the selected menu item if it changes
@@ -119,18 +122,17 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       );
     }
 
+    // For items with sub-tabs, render sub-tab content instead
+    if (['Demographic Summary', 'Demographic Analysis', 'Political Fairness'].includes(selectedMenuItem) && activeTab) {
+      return renderSubTabContent();
+    }
+
     // Otherwise, render the appropriate content based on menu selection
     switch (selectedMenuItem) {
-      case 'Summary':
-        return <StateSummary />;
       case 'Vote Seat Share Curve':
         return <VoteSeatShareCurve data={stateData}/>;
       case 'Ecological Inference':
         return <EcoInference onMapData2={onMapData} onDemoData2={onDemoData} onCandiData2={onCandiData} />;
-      case 'Box Whisker Plot':
-        return <BoxWhiskerPanel />;
-      case 'Precinct Analysis':
-        return <ScatterPlotPanel/>;
       case 'Opportunity Districts':
         return <OpportunityDistricts />;
       case 'Voting Data':
@@ -175,6 +177,7 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
     }
 
     switch (activeTab) {
+      // Original sub-tabs
       case 'Summary':
         return <StateSummary />;
       case 'Vote Seat Share Curve':
@@ -213,27 +216,57 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
         return <div className="p-4">Tab5 Content for MMD Analysis</div>;
       case 'Tab6':
         return <div className="p-4">Tab6 Content for MMD Analysis</div>;
+      
+      // New sub-tabs for Demographic Summary
+      case 'Demographic Summary':
+        return <StateSummary />;
+      case 'Representative Data':
+        return <div className="p-4">Representative Data Content (Component to be created)</div>;
+      
+      // New sub-tabs for Demographic Analysis
+      case 'Scatter Plot':
+        return <ScatterPlotPanel selectedState={selectedState}/>;
+      
+      // New sub-tabs for Political Fairness
+      case 'Box and Whisker':
+        return <BoxWhiskerPanel />;
+      
       default:
         return <div className="p-4"></div>;
     }
   };
 
+  // Helper function to determine if tabs should be shown
+  const shouldShowTabs = () => {
+    if (!selectedState || !selectedMenuItem) return false;
+    
+    // Show tabs for the new menu items
+    if (['Demographic Summary', 'Demographic Analysis', 'Political Fairness'].includes(selectedMenuItem)) {
+      return true;
+    }
+    
+    // Show tabs for original menu items (excluding specific ones)
+    return selectedMenuItem !== 'State Details' && 
+           selectedMenuItem !== 'Compute Plan' && 
+           selectedMenuItem !== 'Opportunity Districts';
+  };
+
   return (
-    <div className="w-full h-full bg-white text-gray-900 flex flex-col">
-      {/* Sub-tabs - Fixed height, only show if we have a state and menu item selected */}
-      {selectedState && selectedMenuItem && (selectedMenuItem !== 'State Details' && selectedMenuItem !== 'Compute Plan') && (
-        <div className="flex-shrink-0 px-4 pt-4">
-          <div className="flex overflow-x-auto space-x-2 pb-2 border-b border-gray-700">
+    <div className="w-full h-full bg-white text-gray-900 flex flex-col overflow-hidden">
+      {/* Sub-tabs - Fixed height, show based on conditions */}
+      {shouldShowTabs() && (
+        <div className="flex-shrink-0 px-6 pb-2">
+          <div className="flex overflow-x-auto space-x-1 border-b border-gray-200">
             {(subTabs[selectedMenuItem] || []).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1.5 rounded text-sm whitespace-nowrap
-                          transition duration-200 font-medium 
+                className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap
+                          transition-all duration-200 relative
                           ${
                             activeTab === tab
-                              ? 'bg-blue-500 text-gray-900 font-semibold'
-                              : 'bg-gray-200 text-gray-300 hover:bg-gray-100'
+                              ? 'text-gray-900 border-b-2 border-blue-600 bg-blue-50/30'
+                              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                           }`}
               >
                 {tab}
@@ -244,18 +277,8 @@ function MainPanel({ selectedMenuItem, onMapData, onDemoData, onCandiData, selec
       )}
       
       {/* Content Area - Takes remaining space */}
-      <div className="flex-1 overflow-hidden">
-        {/* Main content */}
-        <div className="h-full">
-          {renderContent()}
-        </div>
-        
-        {/* Sub-tab content - overlaid or conditionally rendered */}
-        {selectedState && selectedMenuItem && activeTab && (
-          <div className="h-full">
-            {renderSubTabContent()}
-          </div>
-        )}
+      <div className="flex-1 min-h-0 overflow-auto">
+        {renderContent()}
       </div>
     </div>
   );

@@ -77,13 +77,34 @@ function LandingPage({ onSignIn }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [showStateSelector, setShowStateSelector] = useState(false);
+  const [currentStep, setCurrentStep] = useState('login'); // 'login', 'stateSelect', 'planSelect'
   const [token, setToken] = useState('');
+  const [selectedState, setSelectedState] = useState('');
   const [hoveredState, setHoveredState] = useState(null);
+  const [hoveredPlan, setHoveredPlan] = useState(null);
+
+  // Plan options
+  const planOptions = [
+    {
+      id: 'congressional',
+      title: '2022 Congressional District Plan',
+      description: ''
+    },
+    {
+      id: 'senate',
+      title: '2022 State Senate Plan',
+      description: ''
+    },
+    {
+      id: 'house',
+      title: '2022 State House Plan',
+      description: ''
+    }
+  ];
 
   // Add CSS for state labels
   useEffect(() => {
-    if (showStateSelector) {
+    if (currentStep === 'stateSelect') {
       const style = document.createElement('style');
       style.textContent = `
         .state-label {
@@ -113,7 +134,7 @@ function LandingPage({ onSignIn }) {
         document.head.removeChild(style);
       };
     }
-  }, [showStateSelector]);
+  }, [currentStep]);
 
   // Check if already authenticated with a valid token
   useEffect(() => {
@@ -122,10 +143,9 @@ function LandingPage({ onSignIn }) {
     
     if (storedToken && loginTime) {
       const elapsed = Date.now() - parseInt(loginTime, 10);
-      // If token is still valid (within your session duration), show the state selector
-      if (elapsed < 2 * 60 * 1000) { // Assuming 2 minutes as in your original code
+      if (elapsed < 2 * 60 * 1000) {
         setToken(storedToken);
-        setShowStateSelector(true);
+        setCurrentStep('stateSelect');
       }
     }
   }, []);
@@ -139,21 +159,29 @@ function LandingPage({ onSignIn }) {
       });
 
       const newToken = response.data.jwt;
-      // Store token & current login time
       localStorage.setItem('jwt', newToken);
       localStorage.setItem('loginTime', Date.now().toString());
       
-      // Save token and show state selector
       setToken(newToken);
-      setShowStateSelector(true);
+      setCurrentStep('stateSelect');
     } catch (err) {
       setError('Invalid username or password');
     }
   };
 
   const handleStateSelect = (state) => {
-    // Pass both the token and selected state to the parent component
-    onSignIn(token, state);
+    setSelectedState(state);
+    setCurrentStep('planSelect');
+  };
+
+  const handlePlanSelect = (planId) => {
+    // Pass the token, selected state, and plan to the parent component
+    onSignIn(token, selectedState, planId);
+  };
+
+  const handleBackToStates = () => {
+    setCurrentStep('stateSelect');
+    setSelectedState('');
   };
 
   // Styling for GeoJSON states
@@ -177,9 +205,7 @@ function LandingPage({ onSignIn }) {
     
     // Add state abbreviation labels
     try {
-      // For states with MultiPolygon geometry
       if (feature.geometry.type === 'MultiPolygon') {
-        // Use the largest polygon for label placement
         let largestPolygon = feature.geometry.coordinates[0];
         let maxSize = 0;
         
@@ -191,7 +217,6 @@ function LandingPage({ onSignIn }) {
           }
         });
         
-        // Add state abbreviation
         const stateAbbr = stateAbbreviations[stateName];
         if (stateAbbr) {
           const tooltip = L.tooltip({
@@ -205,9 +230,7 @@ function LandingPage({ onSignIn }) {
           layer.bindTooltip(tooltip).openTooltip();
         }
       } 
-      // For states with Polygon geometry
       else if (feature.geometry.type === 'Polygon') {
-        // Add state abbreviation
         const stateAbbr = stateAbbreviations[stateName];
         if (stateAbbr) {
           const tooltip = L.tooltip({
@@ -229,8 +252,6 @@ function LandingPage({ onSignIn }) {
     layer.on({
       mouseover: () => {
         setHoveredState(feature.properties.name);
-        
-        // Visual feedback on hover
         layer.setStyle({
           weight: 3,
           color: '#2563EB',
@@ -240,12 +261,9 @@ function LandingPage({ onSignIn }) {
       },
       mouseout: () => {
         setHoveredState(null);
-        
-        // Reset style
         layer.setStyle(geoJSONStyle(feature));
       },
       click: () => {
-        // Visual feedback on click
         layer.setStyle({
           weight: 4,
           color: '#2563EB',
@@ -253,7 +271,6 @@ function LandingPage({ onSignIn }) {
           fillColor: '#3B82F6'
         });
         
-        // Wait a moment for visual feedback before transitioning
         setTimeout(() => {
           handleStateSelect(feature.properties.name);
         }, 300);
@@ -261,16 +278,16 @@ function LandingPage({ onSignIn }) {
     });
   };
 
-  // If not authenticated, show login form
-  if (!showStateSelector) {
+  // Login form
+  if (currentStep === 'login') {
     return (
       <div className="h-screen flex items-center justify-center bg-gray-100">
         <div className="bg-white p-8 rounded shadow-md w-96">
-          <h1 className="text-3xl font-bold justify-center">
+          <h1 className="text-3xl font-bold justify-center mb-6">
             <span className="text-blue-700">Poli</span>
             <span className="text-red-600">tech</span>
           </h1>
-          <h1 className="text-2xl font-bold mb-4">Sign In</h1>
+          <h2 className="text-2xl font-bold mb-4">Sign In</h2>
           {error && <div className="text-red-500 mb-4">{error}</div>}
           <form onSubmit={handleSignIn}>
             <div className="mb-4">
@@ -305,79 +322,155 @@ function LandingPage({ onSignIn }) {
     );
   }
 
-  // Show the state selection map after authentication
-  return (
-    <div className="h-screen w-screen">
-      {/* Fixed header at the top */}
-      <div className="absolute top-0 left-0 right-0 z-50 bg-white shadow-md flex justify-between items-center p-4">
-        <h1 className="text-3xl font-bold text-blue-600">Politech</h1>
-        <h2 className="text-2xl font-bold">
-          <span className="text-red-600">Poli</span>
-          <span className="text-blue-600">Tech</span>
-          <span className="text-gray-700"> Labs</span>
-        </h2>
-      </div>
-      
-      {/* Helper text */}
-      <div className="absolute top-16 left-4 z-40 bg-white bg-opacity-90 p-2 rounded-lg shadow-sm">
-        <p className="text-gray-700">Click on any state to explore election data</p>
-      </div>
-      
-      {/* US Map */}
-      <div className="h-full w-full">
-        <MapContainer 
-          center={[39.5, -98.35]} 
-          zoom={3.8} 
-          className="h-full w-full" 
-          zoomControl={false}
-          doubleClickZoom={false}
-          scrollWheelZoom={false}
-          touchZoom={false}
-          boxZoom={false}
-          keyboard={false}
-          dragging={false}
-          style={{ height: '100%', width: '100%' }}
-          maxBounds={[[-90, -180], [90, 180]]}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            noWrap={true}
-          />
-          <GeoJSON
-            data={statesGeoData}
-            style={geoJSONStyle}
-            onEachFeature={onEachFeature}
-          />
-        </MapContainer>
-      </div>
-      
-      {/* Welcome message in the center */}
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white bg-opacity-90 p-6 rounded-xl shadow-xl text-center max-w-lg z-40">
-        <h1 className="text-4xl font-bold mb-2">
-          <span className="text-red-600">Poli</span>
-          <span className="text-blue-600">Tech</span>
-        </h1>
-        <p className="text-xl text-gray-700">Click on any state to explore election and demographic data for the 2016 election</p>
-      </div>
-      
-      {/* State tooltip on hover */}
-      {hoveredState && (
-        <div className="absolute bottom-8 left-0 right-0 flex justify-center">
-          <div 
-            className="bg-white bg-opacity-90 px-6 py-3 rounded-lg shadow-lg text-center"
-            style={{
-              transform: 'translateY(0)',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-            }}
-          >
-            <p className="text-lg font-semibold">{hoveredState}</p>
-            <p className="text-sm text-gray-600">Click to view details</p>
-          </div>
+  // State selection map
+  if (currentStep === 'stateSelect') {
+    return (
+      <div className="h-screen w-screen">
+        <div className="absolute top-0 left-0 right-0 z-50 bg-white shadow-md flex justify-between items-center p-4">
+          <h1 className="text-3xl font-bold text-blue-600">Politech</h1>
+          <h2 className="text-2xl font-bold">
+            <span className="text-red-600">Poli</span>
+            <span className="text-blue-600">Tech</span>
+            <span className="text-gray-700"> Labs</span>
+          </h2>
         </div>
-      )}
-    </div>
-  );
+        
+        <div className="absolute top-16 left-4 z-40 bg-white bg-opacity-90 p-2 rounded-lg shadow-sm">
+          <p className="text-gray-700">Click on any state to explore election data</p>
+        </div>
+        
+        <div className="h-full w-full">
+          <MapContainer 
+            center={[39.5, -98.35]} 
+            zoom={3.8} 
+            className="h-full w-full" 
+            zoomControl={false}
+            doubleClickZoom={false}
+            scrollWheelZoom={false}
+            touchZoom={false}
+            boxZoom={false}
+            keyboard={false}
+            dragging={false}
+            style={{ height: '100%', width: '100%' }}
+            maxBounds={[[-90, -180], [90, 180]]}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              noWrap={true}
+            />
+            <GeoJSON
+              data={statesGeoData}
+              style={geoJSONStyle}
+              onEachFeature={onEachFeature}
+            />
+          </MapContainer>
+        </div>
+        
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white bg-opacity-90 p-6 rounded-xl shadow-xl text-center max-w-lg z-40">
+          <h1 className="text-4xl font-bold mb-2">
+            <span className="text-red-600">Poli</span>
+            <span className="text-blue-600">Tech</span>
+          </h1>
+          <p className="text-xl text-gray-700">Click on any state to explore election and demographic data</p>
+        </div>
+        
+        {hoveredState && (
+          <div className="absolute bottom-8 left-0 right-0 flex justify-center">
+            <div className="bg-white bg-opacity-90 px-6 py-3 rounded-lg shadow-lg text-center">
+              <p className="text-lg font-semibold">{hoveredState}</p>
+              <p className="text-sm text-gray-600">Click to view details</p>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Plan selection page
+  if (currentStep === 'planSelect') {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white shadow-sm border-b">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-4">
+                <button
+                  onClick={handleBackToStates}
+                  className="text-blue-600 hover:text-blue-800 flex items-center space-x-2"
+                >
+                  <span>←</span>
+                  <span>Back to States</span>
+                </button>
+                <div className="text-gray-300">|</div>
+                <h1 className="text-2xl font-bold">
+                  <span className="text-red-600">Poli</span>
+                  <span className="text-blue-600">Tech</span>
+                </h1>
+              </div>
+              <div className="text-lg font-semibold text-gray-700">
+                {selectedState}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-6xl mx-auto px-4 py-12">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Select a Plan
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Choose from the available redistricting plans for {selectedState} to analyze
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {planOptions.map((plan) => (
+              <div
+                key={plan.id}
+                className={`bg-white shadow-lg overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl ${
+                  hoveredPlan === plan.id ? 'ring-4 ring-blue-500 ring-opacity-50' : ''
+                }`}
+                onMouseEnter={() => setHoveredPlan(plan.id)}
+                onMouseLeave={() => setHoveredPlan(null)}
+                onClick={() => handlePlanSelect(plan.id)}
+              >
+                {/* Map Image Placeholder */}
+                <div className="h-48 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center relative overflow-hidden">
+                  {/* Simple state shape representation */}
+                  <div className="w-32 h-24 bg-blue-300 rounded-lg opacity-60 transform rotate-12"></div>
+                  <div className="w-28 h-20 bg-blue-400 rounded-lg opacity-80 absolute transform -rotate-6"></div>
+                  <div className="w-24 h-16 bg-blue-500 rounded-lg absolute"></div>
+                  
+                  {/* Hover overlay */}
+                  {hoveredPlan === plan.id && (
+                    <div className="absolute inset-0 bg-blue-600 bg-opacity-90 flex items-center justify-center">
+                      <div className="text-white text-center">
+                        <div className="text-2xl font-bold mb-2">Explore This Plan</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Card Content */}
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">
+                    {plan.title}
+                  </h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    {plan.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export default LandingPage;

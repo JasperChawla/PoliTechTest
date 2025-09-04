@@ -5,7 +5,6 @@ import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import statesGeoData from '../assets/map.json';
 
-
 const stateCoordinates = {
   'Alabama': [32.806671, -86.791130],
   'Alaska': [61.370716, -149.493686],
@@ -123,26 +122,31 @@ const raceKeys = {
   "TWO_PLUS_POP": "TWO_PLUS_POP"
 };
 
-function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
-  // Get the initial center and zoom based on the selected state
-  const getInitialCenter = () => {
-    return selectedState && stateCoordinates[selectedState] 
-      ? stateCoordinates[selectedState] 
-      : [39.5, -98.35];  // US center when no state is selected
-  };
+const raceOptions = [
+  { id: "WHITE_POP", label: "White" },
+  { id: "BLACK_POP", label: "Black" },
+  { id: "Hispanic", label: "Hispanic" },
+  { id: "Asian", label: "Asian" },
+  { id: "NATIVE_POP", label: "Native American" },
+  { id: "PACIFIC_POP", label: "Pacific Islander" },
+  { id: "Other", label: "Other" },
+  { id: "TWO_PLUS_POP", label: "Two or More Races" }
+];
+
+function MapPanel({ selectedState, onStateSelect }) {
+  // Internal state for map controls
+  const [mapView, setMapView] = useState('District');
+  const [heatMapType, setHeatMapType] = useState('None');
+  const [controlsExpanded, setControlsExpanded] = useState(false);
   
-  const getInitialZoom = () => {
-    return selectedState ? 5.5 : 3.5; // Slightly reduced zoom for better fit
-  };
-  
-  const [center, setCenter] = useState(getInitialCenter());
-  const [zoom, setZoom] = useState(getInitialZoom());
+  // Map data state
+  const [center, setCenter] = useState([39.5, -98.35]);
+  const [zoom, setZoom] = useState(3.5);
   const [districts, setDistricts] = useState(null);
   const [precincts, setPrecincts] = useState(null);
   const [hoveredState, setHoveredState] = useState(null);
-  const [mapKey, setMapKey] = useState(selectedState || 'us'); // Unique key for the MapContainer
+  const [mapKey, setMapKey] = useState('us');
   
-  // Check if we're in "select state" mode (no state selected)
   const isSelectingState = !selectedState;
 
   // Add CSS for state labels when in selection mode
@@ -155,7 +159,7 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
           border: none !important;
           box-shadow: none !important;
           font-weight: bold;
-          font-size: 9px; /* Reduced font size for better fit */
+          font-size: 9px;
           color: #333;
           text-shadow: 1px 1px 1px white, -1px -1px 1px white, 1px -1px 1px white, -1px 1px 1px white;
           text-align: center;
@@ -181,13 +185,10 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
 
   useEffect(() => {
     if (selectedState) {
-      // If a state is selected, zoom to it and load its boundaries
       setDistricts(null);
       setPrecincts(null);
       setCenter(stateCoordinates[selectedState] || stateCoordinates["Minnesota"]);
-      setZoom(5.5); // Slightly reduced zoom for better fit
-      
-      // Update the map key to force remounting when state changes
+      setZoom(5.5);
       setMapKey(selectedState);
       
       const stateAbbr = stateAbbreviations[selectedState];
@@ -196,10 +197,8 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         return;
       }
       
-      // Use async function to fetch boundaries
       const fetchBoundaries = async () => {
         try {
-          // Only fetch the boundary data that's needed based on the current mapView
           if (mapView === 'District') {
             const districtResponse = await axios.get(`/data/${stateAbbr}_district_boundary.json`);
             console.log(`Loaded districts for ${selectedState}`);
@@ -215,18 +214,15 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
       };
       
       fetchBoundaries();
-      console.log("State Changed to:", selectedState);
     } else {
-      // If no state is selected, show the US map
       setCenter([39.5, -98.35]);
-      setZoom(3.5); // Slightly reduced zoom for better fit
+      setZoom(3.5);
       setMapKey('us');
     }
   }, [selectedState, mapView]);
 
   const shouldShowDistricts = !isSelectingState && mapView === 'District' && districts && districts.features;
   const shouldShowPrecincts = !isSelectingState && mapView === 'Precinct' && precincts && precincts.features;
-  
   const showingBoundaries = shouldShowDistricts || shouldShowPrecincts;
 
   const geoJSONStyle = (feature) => {
@@ -235,7 +231,6 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     const isHovered = stateName === hoveredState;
     
     if (isSelectingState) {
-      // Styles for state selection mode
       return {
         color: "#000000",
         weight: isHovered ? 2 : 1,
@@ -245,16 +240,14 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         transition: 'all 0.2s ease-in-out'
       };
     } else if (showingBoundaries) {
-      // Minimal styling when boundaries are shown
       return {
         color: "#000000",
         weight: 1,
         opacity: 0.3,
         fillColor: "#000000",
-        fillOpacity: 0 // No fill
+        fillOpacity: 0
       };
     } else {
-      // Normal state view styling
       return {
         color: "#000000",
         weight: isSelected ? 2 : 1,
@@ -267,30 +260,26 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
 
   const getVoteColor = (feature) => {
     if (!feature.properties || !feature.properties["Voted Democrat"] || !feature.properties["Voted Republican"]) {
-      return "#CCCCCC"; // Gray for no data
+      return "#CCCCCC";
     }
     
     const democratVotes = feature.properties["Voted Democrat"];
     const republicanVotes = feature.properties["Voted Republican"];
     const totalVotes = democratVotes + republicanVotes;
     
-    if (totalVotes === 0) return "#CCCCCC"; // Gray for tie
+    if (totalVotes === 0) return "#CCCCCC";
     
     const democratPercent = (democratVotes / totalVotes) * 100;
     const republicanPercent = (republicanVotes / totalVotes) * 100;
     const margin = Math.max(Math.abs(democratPercent - 50), Math.abs(republicanPercent - 50));
 
-    const isTie = Math.abs(democratPercent - republicanPercent) < 5; // Adjust as needed
-    
     if (democratPercent > republicanPercent) {
-      // Democrat majority
       if (margin > 30) return "#1E3A8A";
       if (margin > 15) return "#1D4ED8"; 
       if (margin > 10) return "#3B82F6"; 
       if (margin > 5) return "#93C5FD"; 
       return "#DBEAFE";
     } else {
-      // Republican majority
       if (margin > 30) return "#7F1D1D";
       if (margin > 15) return "#B91C1C";
       if (margin > 10) return "#DC2626";
@@ -299,13 +288,11 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     }
   };
 
-
   const getRaceColor = (feature) => {
     const total = feature.properties["Total Population"];
     const selectedGroup = heatMapType.replace("Race: ", "");
     const raceKey = raceKeys[selectedGroup];
 
-    // Safety check
     if (!raceKey || total == null || total === 0) return "#f5f5f5";
 
     const count = feature.properties[raceKey];
@@ -313,7 +300,6 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
 
     const percent = (count / total) * 100;
 
-    // Orange gradient (light to dark)
     if (percent > 75) return "#7f2704";
     if (percent > 50) return "#d94801";
     if (percent > 30) return "#f16913";
@@ -322,8 +308,6 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     return "#feedde";
   };
 
-
-  // Style for districts
   const districtStyle = {
     color: "#000000",
     weight: 1,
@@ -332,7 +316,6 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     fillOpacity: 0.1
   };
 
-  // Style for precincts
   const getPrecinctStyle = (feature) => {
     if (heatMapType === 'Vote') {
       return {
@@ -360,16 +343,12 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     };
   };
 
-
   const onEachFeature = (feature, layer) => {
     const stateName = feature.properties.name;
     
-    // Add state abbreviation labels when in state selection mode
     if (isSelectingState) {
       try {
-        // For states with MultiPolygon geometry
         if (feature.geometry.type === 'MultiPolygon') {
-          // Use the largest polygon for label placement
           let largestPolygon = feature.geometry.coordinates[0];
           let maxSize = 0;
           
@@ -381,7 +360,6 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
             }
           });
           
-          // Add marker with state abbreviation
           const stateAbbr = stateAbbreviations[stateName];
           if (stateAbbr) {
             const tooltip = L.tooltip({
@@ -395,9 +373,7 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
             layer.bindTooltip(tooltip).openTooltip();
           }
         } 
-        // For states with Polygon geometry
         else if (feature.geometry.type === 'Polygon') {
-          // Add marker with state abbreviation
           const stateAbbr = stateAbbreviations[stateName];
           if (stateAbbr) {
             const tooltip = L.tooltip({
@@ -415,12 +391,9 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         console.error("Error adding label for state:", stateName, e);
       }
       
-      // Add hover effects for state selection
       layer.on({
         mouseover: () => {
           setHoveredState(feature.properties.name);
-          
-          // Visual feedback on hover
           layer.setStyle({
             weight: 3,
             color: '#2563EB',
@@ -430,17 +403,13 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
         },
         mouseout: () => {
           setHoveredState(null);
-          
-          // Reset style
           layer.setStyle(geoJSONStyle(feature));
         }
       });
     }
     
-    // Click handler for all modes
     layer.on('click', function (e) {
       if (isSelectingState) {
-        // Visual feedback in selection mode
         layer.setStyle({
           weight: 4,
           color: '#2563EB',
@@ -448,21 +417,19 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
           fillColor: '#3B82F6'
         });
         
-        // Small delay for visual feedback
         setTimeout(() => {
           onStateSelect(feature.properties.name);
         }, 300);
       } else {
-        // Immediate state change in normal mode
         onStateSelect(feature.properties.name);
       }
     });
   };
-  // Decide on map properties based on mode
+
   const mapProps = {
     center: center,
     zoom: zoom,
-    zoomControl: !isSelectingState,  // Only show zoom controls in state view
+    zoomControl: !isSelectingState,
     doubleClickZoom: !isSelectingState,
     scrollWheelZoom: !isSelectingState,
     touchZoom: !isSelectingState,
@@ -471,15 +438,24 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
     dragging: !isSelectingState,
     maxBounds: isSelectingState ? [[-90, -180], [90, 180]] : undefined
   };
+
+  const handleViewChange = (view) => {
+    setMapView(view);
+    setHeatMapType('None');
+  };
+
+  const handleHeatMapChange = (type) => {
+    setHeatMapType(type);
+  };
+
   const renderVoteLegend = () => {
     if (heatMapType !== 'Vote' || !shouldShowPrecincts) return null;
 
     return (
-      <div className="absolute bottom-3 right-3 bg-white text-black text-xs p-2 rounded-md shadow-lg z-[9999] w-60">
+      <div className="absolute top-3 right-3 bg-white text-black text-xs p-2 rounded-md shadow-lg z-[9999] w-60">
         <div className="flex">
-          {/* Democrat Legend */}
           <div className="mr-6">
-            <div className="font-bold mb-2">Democrat Margin Democrat</div>
+            <div className="font-bold mb-2">Democrat Margin</div>
             <div className="flex items-center mb-1">
               <div className="w-4 h-4 bg-gray-300 mr-2"></div>
               <span>Tie / No Data</span>
@@ -506,9 +482,8 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
             </div>
           </div>
 
-          {/* Republican Legend */}
           <div>
-            <div className="font-bold mb-2">Voting Margin Republican</div>
+            <div className="font-bold mb-2">Republican Margin</div>
             <div className="flex items-center mb-1">
               <div className="w-4 h-4 bg-gray-300 mr-2"></div>
               <span>Tie / No Data</span>
@@ -541,44 +516,229 @@ function MapPanel({ selectedState, onStateSelect, mapView, heatMapType }) {
 
   return (
     <div className="w-full h-full bg-gray-100 relative z-10">
-      <MapContainer
-            key={mapKey}
-            {...mapProps}
-            className="h-full w-full"
-            style={{
-              height: '100%',
-              width: '100%',
-              borderRadius: '0.5rem' // Match parent border radius
-            }}
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        />
-        <GeoJSON
-          data={statesGeoData}
-          style={geoJSONStyle}
-          onEachFeature={onEachFeature}
-        />
-        {shouldShowDistricts && (
-          <GeoJSON 
-            data={districts} 
-            style={districtStyle}
-            key={`districts-${selectedState}`}
+      {/* Map Container */}
+      <div className="h-full w-full relative">
+        <MapContainer
+          key={mapKey}
+          {...mapProps}
+          className="h-full w-full"
+          style={{
+            height: '100%',
+            width: '100%',
+            borderRadius: '0.5rem'
+          }}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           />
-        )}
-        {shouldShowPrecincts && (
-          <GeoJSON 
-            data={precincts} 
-            style={getPrecinctStyle}
-            key={`precincts-${selectedState}-${heatMapType}`}
+          <GeoJSON
+            data={statesGeoData}
+            style={geoJSONStyle}
+            onEachFeature={onEachFeature}
           />
-        )}
-      </MapContainer>
-      {renderVoteLegend()}
+          {shouldShowDistricts && (
+            <GeoJSON 
+              data={districts} 
+              style={districtStyle}
+              key={`districts-${selectedState}`}
+            />
+          )}
+          {shouldShowPrecincts && (
+            <GeoJSON 
+              data={precincts} 
+              style={getPrecinctStyle}
+              key={`precincts-${selectedState}-${heatMapType}`}
+            />
+          )}
+        </MapContainer>
+        {renderVoteLegend()}
+      </div>
+
+      {/* Control Bar - Only show when a state is selected */}
+      {!isSelectingState && (
+        <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-[9999]">
+          {/* Toggle Button */}
+          <div className="flex justify-center p-2 border-b border-gray-100">
+            <button
+              onClick={() => setControlsExpanded(!controlsExpanded)}
+              className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md"
+            >
+              <span>Map Controls</span>
+              <svg 
+                className={`w-4 h-4 transform transition-transform ${controlsExpanded ? 'rotate-180' : ''}`}
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Expanded Controls */}
+          {controlsExpanded && (
+            <div className="p-4">
+              <div className="flex space-x-8">
+                {/* District View Controls */}
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <button
+                      onClick={() => handleViewChange('District')}
+                      className={`px-3 py-1 text-sm font-medium rounded-md ${
+                        mapView === 'District' 
+                          ? 'bg-blue-600 text-white' 
+                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                      }`}
+                    >
+                      District View
+                    </button>
+                  </div>
+                  
+                  {mapView === 'District' && (
+                    <div className="space-y-2">
+                      {/* Race Options */}
+                      <div>
+                        <h4 className="text-xs font-semibold text-gray-600 mb-1">Race Demographics</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {raceOptions.map((race) => (
+                            <button
+                              key={race.id}
+                              onClick={() => handleHeatMapChange(`Race: ${race.id}`)}
+                              className={`px-2 py-1 text-xs rounded ${
+                                heatMapType === `Race: ${race.id}`
+                                  ? 'bg-orange-500 text-white'
+                                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                              }`}
+                            >
+                              {race.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Income Option */}
+                      <div>
+                        <h4 className="text-xs font-semibold text-gray-600 mb-1">Economic</h4>
+                        <button
+                          onClick={() => handleHeatMapChange('Income')}
+                          className={`px-2 py-1 text-xs rounded ${
+                            heatMapType === 'Income'
+                              ? 'bg-green-500 text-white'
+                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
+                        >
+                          Income
+                        </button>
+                      </div>
+                      
+                      {/* Vote Option */}
+                      <div>
+                        <h4 className="text-xs font-semibold text-gray-600 mb-1">Political</h4>
+                        <button
+                          onClick={() => handleHeatMapChange('Vote')}
+                          className={`px-2 py-1 text-xs rounded ${
+                            heatMapType === 'Vote'
+                              ? 'bg-purple-500 text-white'
+                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
+                        >
+                          Vote
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Divider */}
+                <div className="w-px bg-gray-300"></div>
+
+                {/* Precinct View Controls */}
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <button
+                      onClick={() => handleViewChange('Precinct')}
+                      className={`px-3 py-1 text-sm font-medium rounded-md ${
+                        mapView === 'Precinct' 
+                          ? 'bg-blue-600 text-white' 
+                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                      }`}
+                    >
+                      Precinct View
+                    </button>
+                  </div>
+                  
+                  {mapView === 'Precinct' && (
+                    <div className="space-y-2">
+                      {/* Race Options */}
+                      <div>
+                        <h4 className="text-xs font-semibold text-gray-600 mb-1">Race Demographics</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {raceOptions.map((race) => (
+                            <button
+                              key={race.id}
+                              onClick={() => handleHeatMapChange(`Race: ${race.id}`)}
+                              className={`px-2 py-1 text-xs rounded ${
+                                heatMapType === `Race: ${race.id}`
+                                  ? 'bg-orange-500 text-white'
+                                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                              }`}
+                            >
+                              {race.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Income Option */}
+                      <div>
+                        <h4 className="text-xs font-semibold text-gray-600 mb-1">Economic</h4>
+                        <button
+                          onClick={() => handleHeatMapChange('Income')}
+                          className={`px-2 py-1 text-xs rounded ${
+                            heatMapType === 'Income'
+                              ? 'bg-green-500 text-white'
+                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
+                        >
+                          Income
+                        </button>
+                      </div>
+                      
+                      {/* Vote Option */}
+                      <div>
+                        <h4 className="text-xs font-semibold text-gray-600 mb-1">Political</h4>
+                        <button
+                          onClick={() => handleHeatMapChange('Vote')}
+                          className={`px-2 py-1 text-xs rounded ${
+                            heatMapType === 'Vote'
+                              ? 'bg-purple-500 text-white'
+                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
+                        >
+                          Vote
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Clear Selection Button */}
+              <div className="mt-3 pt-3 border-t border-gray-200 flex justify-center">
+                <button
+                  onClick={() => handleHeatMapChange('None')}
+                  className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-md"
+                >
+                  Clear Heatmap
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
-
 
 export default MapPanel;
